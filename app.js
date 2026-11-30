@@ -379,7 +379,7 @@
 
   function renderHero() {
     var n = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; }).length;   // 설명회를 등록한 강연자만
-    $("heroCount").innerHTML = n ? "설명회로 검증된 <b>강연자 " + n + "명</b>이 기다리고 있어요" : "";
+    $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 연사 " + n + "명</b>" : "";
   }
 
   function recCard(x, badge, Q) {
