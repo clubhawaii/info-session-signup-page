@@ -6,9 +6,7 @@
   <title>학원 설명회 연사 초청 신청 | 클럽하와이</title>
   <meta name="description" content="학원 설명회 연사 초청 강연 신청 — 학부모·학생 대상 입시·학습 설명회에 클럽하와이 전문 연사를 초청하세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261130d">
+  <link rel="stylesheet" href="styles.css?v=20261130e">
 </head>
 <body data-step="1">
   <div class="demo-bar" id="demoBar" hidden><span id="demoText">시험 모드 — 예시 데이터이며 신청은 저장되지 않습니다.</span> <a href="coach.html">소장님 응답 화면</a> · <a href="profile.html">소장님 입력 페이지</a></div>
@@ -22,33 +20,51 @@
   <!-- 히어로 (첫 단계에서만): 왼쪽 큰 제목 · 가운데 일러스트 · 오른쪽 검색 카드 · 아래 아이콘 바로가기 -->
   <section class="lp-hero lp-only" id="headIntro">
     <div class="lp-in">
-      <div class="lp-copy">
-        <span class="lp-eyebrow"><i></i>KOREA'S PREMIER EDUCATION CONSULTANTS</span>
-        <h1>대한민국 최정상의<br>교육 전문가를<br><em>원장님의 강단</em>에 세웁니다</h1>
-        <p>입시·학습·진로 현장에서 실력으로 증명한 강연자만 모셨습니다.<br>학부모가 먼저 알아보는 단 한 번의 설명회를 준비하십시오.</p>
-        <div class="lp-cta">
-          <a class="btn-line" href="#find" data-scroll="find">최정상 연사진 보기 <span aria-hidden="true">→</span></a>
-          <span class="lp-sign">CLUB HAWAII · Speaker Bureau</span>
+      <div class="lp-banner">
+        <div class="lp-copy">
+          <span class="lp-eyebrow">학원 설명회 연사 초청</span>
+          <h1>학부모가 먼저 찾는 설명회,<br>검증된 강연자와 함께하세요</h1>
+          <p>학년과 주제만 고르면 우리 학원에 맞는<br>입시·학습·진로 강연자를 바로 추천해 드려요.</p>
+          <a class="btn-line" href="#find" data-scroll="find">강연자 둘러보기 <span aria-hidden="true">›</span></a>
+        </div>
+        <div class="lp-visual" aria-hidden="true">
+          <svg viewBox="0 0 280 230">
+            <defs>
+              <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient>
+              <linearGradient id="gMic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d7cf0"/><stop offset="1" stop-color="#2c4fd6"/></linearGradient>
+            </defs>
+            <ellipse cx="140" cy="214" rx="110" ry="10" fill="rgba(16, 42, 110, .14)"/>
+            <rect x="22" y="34" width="176" height="128" rx="18" fill="url(#gBoard)"/>
+            <rect x="42" y="56" width="70" height="12" rx="6" fill="#2c4fd6"/>
+            <rect x="42" y="78" width="122" height="8" rx="4" fill="rgba(44, 79, 214, .16)"/>
+            <rect x="42" y="92" width="96" height="8" rx="4" fill="rgba(44, 79, 214, .16)"/>
+            <rect x="44" y="124" width="16" height="22" rx="4" fill="rgba(44, 79, 214, .3)"/>
+            <rect x="66" y="114" width="16" height="32" rx="4" fill="rgba(44, 79, 214, .55)"/>
+            <rect x="88" y="104" width="16" height="42" rx="4" fill="#2c4fd6"/>
+            <circle cx="160" cy="128" r="18" fill="#ffd76a"/>
+            <path d="M152 128l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="translate(206 70)">
+              <rect x="0" y="0" width="44" height="72" rx="22" fill="url(#gMic)"/>
+              <path d="M10 18h24M8 30h28M8 42h28M10 54h24" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+              <path d="M-10 42a32 32 0 0 0 64 0" fill="none" stroke="#1f3ea8" stroke-width="7" stroke-linecap="round"/>
+              <rect x="18.5" y="74" width="7" height="58" rx="3.5" fill="#1f3ea8"/>
+              <rect x="-3" y="130" width="50" height="10" rx="5" fill="#1f3ea8"/>
+            </g>
+          </svg>
         </div>
       </div>
       <form class="lp-card" id="heroSearch" role="search">
-        <p class="lp-card-kicker">PRIVATE SEARCH</p>
-        <strong class="lp-card-title">어떤 설명회를<br>준비하십니까</strong>
+        <p class="lp-card-kicker">설명회 찾기</p>
+        <strong class="lp-card-title">어떤 설명회를<br>준비하고 계세요?</strong>
         <p class="hero-count" id="heroCount"></p>
         <label class="lp-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="heroQ" type="search" placeholder="예) 중학생 학습 습관" autocomplete="off" enterkeyhint="search" aria-label="원하는 설명회 검색">
         </label>
-        <button type="submit" class="btn primary">최적의 연사 찾기 →</button>
+        <button type="submit" class="btn primary">강연자 찾기</button>
         <a class="lp-my" href="my.html">이미 신청하셨나요? <b>내 신청 내역 보기 ›</b></a>
       </form>
     </div>
-    <ul class="lp-pillars" aria-label="클럽하와이 연사진의 기준">
-      <li><b>I</b><strong>엄선</strong><span>설명회 현장에서 검증된 강연자만 모십니다</span></li>
-      <li><b>II</b><strong>전문</strong><span>입시·학습·진로 분야별 최정상 전문가</span></li>
-      <li><b>III</b><strong>설계</strong><span>학년·지역·학원에 맞춘 설명회 구성</span></li>
-      <li><b>IV</b><strong>책임</strong><span>본사 전담 담당자가 확정까지 조율합니다</span></li>
-    </ul>
     <div class="lp-quick" id="quickMenu"></div>
   </section>
 
@@ -314,7 +330,6 @@
 
   <!-- 자주 묻는 질문 + 안내 타일 (첫 단계에서만) -->
   <section class="lp-faq lp-only" id="faq">
-    <span class="lp-kicker">FAQ</span>
     <h2 class="lp-h">자주 묻는 질문</h2>
     <div class="faq-grid">
       <!-- 질문은 한 번에 하나만 열림 (app.js). 오른쪽 타일과 겹치지 않는 질문만 -->
@@ -342,7 +357,7 @@
   <section class="lp-about lp-only">
     <div class="lp-about-in">
       <span class="lp-about-kicker">About CLUB HAWAII</span>
-      <h2>대한민국 학원 설명회의 기준.<br>원장님의 강단을 가장 높은 곳으로 올립니다.</h2>
+      <h2>원장님의 설명회가 학부모의 신뢰로 이어지도록<br>클럽하와이가 처음부터 끝까지 함께합니다.</h2>
       <a data-contact href="#" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널 바로가기 <span class="arr">›</span></a>
     </div>
   </section>
@@ -429,11 +444,11 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-  <script src="config.js?v=20261130d"></script>
-  <script src="keywords.js?v=20261130d"></script>
-  <script src="travel.js?v=20261130d"></script>
-  <script src="sample-data.js?v=20261130d"></script>
+  <script src="config.js?v=20261130e"></script>
+  <script src="keywords.js?v=20261130e"></script>
+  <script src="travel.js?v=20261130e"></script>
+  <script src="sample-data.js?v=20261130e"></script>
   <script src="local-data.js" onerror="this.remove()"></script>
-  <script src="app.js?v=20261130d"></script>
+  <script src="app.js?v=20261130e"></script>
 </body>
 </html>
