@@ -549,7 +549,7 @@
       (others.length ? '<div class="link-list">' + others.map(function (l) {
         return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener"><span>' + esc(l.type || "링크") + "</span>" + esc(l.url.replace(/^https?:\/\/(www\.)?/i, "")) + "</a>";
       }).join("") + "</div>" : "") +
-      (c.photos.length ? '<div class="photos">' + c.photos.map(function (p) { return '<img src="' + esc(p) + '" alt="" loading="lazy">'; }).join("") + "</div>" : "");
+      (c.photos.length ? '<div class="photos">' + c.photos.map(function (p, i) { return '<img src="' + esc(p) + '" alt="현장 사진 ' + (i + 1) + '" loading="lazy" data-zoom="' + (i + (c.photo ? 1 : 0)) + '" title="눌러서 크게 보기">'; }).join("") + "</div>" : "");
     if (!media) media = '<p class="muted">등록된 영상·링크가 없습니다.</p>';
 
     var grades = S.ptype === "biz" ? c.bizTargets : c.grades;
@@ -565,8 +565,42 @@
       '<section class="tab-pane" data-pane="2"><h3 class="pane-title">영상·링크</h3>' + media + "</section>" +
       // 상세에서 고른 강연자는 그대로 담겨서 「구매하러 가기」로 넘어감 (다시 고르지 않음)
       (S.step === 1 ? '<div class="modal-cta" id="detailCta">' + detailCta(c) + "</div>" : "");
+    // 사진을 누르면 전체 화면으로 — 프로필 사진 + 현장 사진을 한 묶음으로 넘겨 봄
+    gallery = (c.photo ? [c.photo] : []).concat(c.photos);
+    var pf = $("coachDetail").querySelector(".profile .avatar img");
+    if (pf) { pf.dataset.zoom = "0"; pf.title = "눌러서 크게 보기"; pf.alt = c.name + " 프로필 사진"; }
     $("coachModal").showModal();
     $("coachDetail").scrollTop = 0;
+  }
+
+  /* ---------- 사진 크게 보기 ---------- */
+  var gallery = [], zoomAt = 0;
+  function openPhoto(i) {
+    if (!gallery.length) return;
+    zoomAt = (i + gallery.length) % gallery.length;
+    $("photoImg").src = gallery[zoomAt];
+    var many = gallery.length > 1;
+    $("photoCount").textContent = many ? (zoomAt + 1) + " / " + gallery.length : "";
+    $("photoPrev").hidden = $("photoNext").hidden = !many;
+    if (!$("photoModal").open) $("photoModal").showModal();
+  }
+  function initPhoto() {
+    var m = $("photoModal"), sx = null;
+    $("photoPrev").addEventListener("click", function (e) { e.stopPropagation(); openPhoto(zoomAt - 1); });
+    $("photoNext").addEventListener("click", function (e) { e.stopPropagation(); openPhoto(zoomAt + 1); });
+    m.addEventListener("click", function (e) { if (e.target === m || e.target.classList.contains("photo-stage")) m.close(); });
+    m.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") openPhoto(zoomAt - 1);
+      if (e.key === "ArrowRight") openPhoto(zoomAt + 1);
+    });
+    // 휴대폰: 옆으로 밀어서 넘기기
+    m.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    m.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50 && gallery.length > 1) openPhoto(zoomAt + (dx < 0 ? 1 : -1));
+    });
+    m.addEventListener("close", function () { $("photoImg").removeAttribute("src"); });
   }
   function detailCta(c) {
     var on = S.picked.indexOf(c.name) >= 0;
@@ -1131,7 +1165,10 @@
     });
 
     // 공통
+    initPhoto();
     document.addEventListener("click", function (e) {
+      var zm = e.target.closest("[data-zoom]");
+      if (zm) { openPhoto(+zm.dataset.zoom); return; }
       var tc = e.target.closest("[data-tc]");
       if (tc) { pickTopic(findCoach(tc.dataset.tc), tc.dataset.tt); return; }
       var pk = e.target.closest("[data-pick]");

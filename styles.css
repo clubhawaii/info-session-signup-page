@@ -933,3 +933,18 @@ body:not([data-step="1"]) .band .wrap { padding-top: 32px; }
 .steps li[data-step] { cursor: pointer; border-radius: 999px; padding: 2px 6px 2px 2px; transition: background .15s; }
 .steps li[data-step]:hover { background: var(--blue-08); }
 .steps li[data-step]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* 강연자 사진 크게 보기 */
+[data-zoom] { cursor: zoom-in; }
+.photo-modal { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; background: rgba(0, 0, 0, .92); }
+.photo-modal::backdrop { background: rgba(0, 0, 0, .92); }
+.photo-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 16px; box-sizing: border-box; }
+.photo-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; user-select: none; }
+.photo-btn { position: absolute; border: 0; background: rgba(255, 255, 255, .14); color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 30px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.photo-btn:hover { background: rgba(255, 255, 255, .26); }
+.photo-btn[hidden] { display: none; }
+.photo-close { top: 14px; right: 14px; }
+.photo-prev { left: 14px; top: 50%; transform: translateY(-50%); }
+.photo-next { right: 14px; top: 50%; transform: translateY(-50%); }
+.photo-count { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); color: rgba(255, 255, 255, .85); font-size: 14px; }
+@media (max-width: 600px) { .photo-prev, .photo-next { width: 40px; height: 40px; font-size: 26px; } }
