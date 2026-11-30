@@ -590,6 +590,8 @@
     $("photoNext").addEventListener("click", function (e) { e.stopPropagation(); openPhoto(zoomAt + 1); });
     m.addEventListener("click", function (e) { if (e.target === m || e.target.classList.contains("photo-stage")) m.close(); });
     m.addEventListener("keydown", function (e) {
+      // Esc는 사진만 닫고 강연자 상세는 그대로 둠
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); m.close(); return; }
       if (e.key === "ArrowLeft") openPhoto(zoomAt - 1);
       if (e.key === "ArrowRight") openPhoto(zoomAt + 1);
     });
