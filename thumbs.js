@@ -33,7 +33,7 @@ window.TOPIC_THUMBS = {
  ],
  "김광운": [
   {
-   "t": "학원성장 5단계",
+   "t": "학원 성장 5단계",
    "src": "thumbs/31d2d9ae-01.jpg"
   }
  ],
@@ -133,13 +133,39 @@ window.TOPIC_THUMBS = {
    "src": "thumbs/f24efc89-01.jpg"
   }
  ],
+ "박현숙": [
+  {
+   "t": "신년 필수, 우리 학원 사업계획 설계 가이드",
+   "src": "thumbs/c77bcbe4-01.jpg"
+  },
+  {
+   "t": "그대로 따라만 하는 방학특강 운영법",
+   "src": "thumbs/c77bcbe4-02.jpg"
+  },
+  {
+   "t": "원장 없어도 돌아가는 상담 매뉴얼",
+   "src": "thumbs/c77bcbe4-03.jpg"
+  },
+  {
+   "t": "3년을 관통할 학원 생존 전략 특강",
+   "src": "thumbs/c77bcbe4-04.jpg"
+  },
+  {
+   "t": "퇴원을 줄이는 상담 시스템 설계법",
+   "src": "thumbs/c77bcbe4-05.jpg"
+  },
+  {
+   "t": "줄어드는 시장에서 오히려 크는 학원의 공통점",
+   "src": "thumbs/c77bcbe4-06.jpg"
+  }
+ ],
  "배용효": [
   {
    "t": "학과의 선택 (학문의 진화)",
    "src": "thumbs/72ecf802-01.jpg"
   },
   {
-   "t": "학과이야기 공대편",
+   "t": "학과 이야기 - 공대편",
    "src": "thumbs/72ecf802-02.jpg"
   }
  ],
@@ -169,7 +195,7 @@ window.TOPIC_THUMBS = {
    "src": "thumbs/4470c3b2-06.jpg"
   },
   {
-   "t": "자기주도학습전형  특목자사 준비하기",
+   "t": "자기주도학습전형  특목·자사고 준비하기",
    "src": "thumbs/4470c3b2-07.jpg"
   },
   {
@@ -259,7 +285,7 @@ window.TOPIC_THUMBS = {
  ],
  "최세인": [
   {
-   "t": "초,중,고등부 시간관리 플래너 작성법 설명회",
+   "t": "초·중·고등부 시간관리 플래너 작성법 설명회",
    "src": "thumbs/f852aeaa-01.jpg"
   },
   {
@@ -273,7 +299,7 @@ window.TOPIC_THUMBS = {
  ],
  "한승석": [
   {
-   "t": "명문대학 중학교 때 결정된다",
+   "t": "명문대학, 중학교 때 결정된다",
    "src": "thumbs/2c134cd6-01.jpg"
   }
  ],
