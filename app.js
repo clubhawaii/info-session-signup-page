@@ -388,15 +388,12 @@
   }
   function eduCard(x, badge) {
     var c = x.c, t = x.t, on = topicOn(c, t.name);
-    var tags = x.hit.length ? x.hit : t._kw.map(function (k) { return k.k; }).concat(list(t.cats || t.cat));
-    tags = uniq(tags).slice(0, 3);
     return '<div class="ecard' + (on ? " on" : "") + '" role="button" tabindex="0" data-c="' + esc(c.name) + '" data-t="' + esc(t.name) + '">' +
       '<div class="ec-thumb">' + thumbHtml(c, t) + (badge ? '<span class="ec-badge">추천</span>' : "") +
       (ptypeOf(t) !== S.ptype ? '<span class="ec-other">' + esc(((C.PRODUCTS || []).filter(function (p) { return p.id === ptypeOf(t); })[0] || {}).name || "") + "</span>" : "") + "</div>" +
       '<div class="ec-body"><div class="ec-title">' + esc(t.name) + "</div>" +
       '<div class="ec-coach">' + avatar(c, "xs") + "<span>" + esc(c.name) + "</span></div>" +
       targetLine(c, t) +
-      (tags.length ? '<div class="tags">' + tags.map(function (k) { return '<span class="tag gray">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
       '<div class="ec-act">' + (on ? '<button type="button" class="pick-btn on" disabled>✓ 선택됨</button>'
         : '<button type="button" class="pick-btn" data-tc="' + esc(c.name) + '" data-tt="' + esc(t.name) + '">선택</button>') + "</div>" +
       "</div></div>";
@@ -632,7 +629,14 @@
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
 
   var REC = { mode: "", items: [], Q: null };
-  var SHOW = 9, LIST_N = SHOW, LIST_KEY = "";
+  var PER = 9, PAGE = 1, LIST_KEY = "";   // 설명회 목록 한 페이지 9개
+  function pagerHtml(pages) {
+    if (pages < 2) return "";
+    var b = '<button type="button" class="pg-arrow" data-page="' + (PAGE - 1) + '"' + (PAGE === 1 ? " disabled" : "") + ' aria-label="이전 페이지">‹</button>';
+    for (var i = 1; i <= pages; i++) b += '<button type="button" class="pg-num' + (i === PAGE ? " on" : "") + '" data-page="' + i + '"' + (i === PAGE ? ' aria-current="page"' : "") + ">" + i + "</button>";
+    b += '<button type="button" class="pg-arrow" data-page="' + (PAGE + 1) + '"' + (PAGE === pages ? " disabled" : "") + ' aria-label="다음 페이지">›</button>';
+    return '<nav class="pager" aria-label="설명회 페이지">' + b + "</nav>";
+  }
   function renderCoaches() {
     var unit = S.ptype === "biz" ? "교육 대상" : "학년";
     REC = recommendTopics();
@@ -646,11 +650,13 @@
     else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p></div>";
     $("resultHead").innerHTML = head;
     var top = C.TOP_BADGE || 3;
-    // 처음엔 SHOW개만, 「설명회 더 보기」로 SHOW개씩 더 (검색어·학년·상품이 바뀌면 처음부터)
+    // 한 페이지 PER개 · 아래 페이지 번호로 넘김 (검색어·학년·상품이 바뀌면 1페이지부터)
     var key = [S.ptype, S.q, gs.join("|")].join("/");
-    if (key !== LIST_KEY) { LIST_KEY = key; LIST_N = SHOW; }
-    $("coachList").innerHTML = REC.items.slice(0, LIST_N).map(function (x, i) { return eduCard(x, REC.mode === "match" && i < top); }).join("") +
-      (n > LIST_N ? '<button type="button" class="list-more" data-listmore>설명회 더 보기 <b>' + LIST_N + " / " + n + "</b></button>" : "");
+    if (key !== LIST_KEY) { LIST_KEY = key; PAGE = 1; }
+    var pages = Math.max(1, Math.ceil(n / PER));
+    PAGE = Math.min(Math.max(1, PAGE), pages);
+    var from = (PAGE - 1) * PER;
+    $("coachList").innerHTML = REC.items.slice(from, from + PER).map(function (x, i) { return eduCard(x, REC.mode === "match" && from + i < top); }).join("") + pagerHtml(pages);
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
     $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다. (설명회를 눌러 강연자 소개에서 선택 · 금액은 담당자가 안내 · 진행일 3주 전까지)</p>';
@@ -1278,7 +1284,8 @@
     });
     // 카드를 누르면 자세히 보기 — 담기는 카드 안 버튼과 상세 창 버튼으로
     $("coachList").addEventListener("click", function (e) {
-      if (e.target.closest("[data-listmore]")) { LIST_N += SHOW; renderCoaches(); return; }
+      var pg = e.target.closest("[data-page]");
+      if (pg) { if (!pg.disabled) { PAGE = +pg.dataset.page; renderCoaches(); jumpTo("resultHead"); } return; }
       if (e.target.closest("[data-more]") || e.target.closest("[data-pick]") || e.target.closest("[data-tc]") || e.target.closest("button")) return;   // 아래 공통 처리
       var card = e.target.closest("[data-c]");
       if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }

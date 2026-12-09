@@ -1326,15 +1326,19 @@ body { color: var(--ink); }
 @media (max-width: 640px) { .roll { margin: 22px -16px 0; } .roll-item { width: 128px; padding: 16px 10px 14px; } }
 .ec-other { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 6px; background: rgba(17, 17, 17, .78); color: #fff; font-size: 12px; font-weight: 700; }
 
-/* 2026-12-09 설명회 목록 — PC 한 줄 3개(작은 카드) · 처음 9개 + 「설명회 더 보기」 */
+/* 2026-12-09 설명회 목록 — PC 한 줄 3개(작은 카드) · 한 페이지 9개 + 페이지 번호 */
 .coach-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .ec-body { gap: 6px; padding: 12px 13px 13px; }
 .ec-title { font-size: 14px; }
 .ec-coach { font-size: 12px; }
 .ecard .tags .tag { font-size: 11px; }
 .ec-act .pick-btn { min-width: 64px; height: 32px; font-size: 13px; }
-.list-more { grid-column: 1 / -1; height: 48px; margin-top: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
-.list-more b { margin-left: 6px; font-weight: 500; color: var(--ink-40); }
-.list-more:hover { border-color: #cfd8e8; background: var(--soft); }
 @media (max-width: 960px) { .coach-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .coach-list { grid-template-columns: minmax(0, 1fr); } }
+
+.pager { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; }
+.pager button { min-width: 36px; height: 36px; padding: 0 6px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-60); cursor: pointer; }
+.pager .pg-num:hover { background: var(--soft); color: var(--ink); }
+.pager .pg-num.on { background: var(--ink); color: #fff; }
+.pager .pg-arrow { border-color: var(--line); font-size: 18px; color: var(--ink); }
+.pager .pg-arrow:disabled { opacity: .35; cursor: default; }
