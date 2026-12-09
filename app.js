@@ -976,7 +976,7 @@
   function renderTravel() {
     var t = travelInfo();
     $("travelNote").hidden = !t;
-    if (t) $("travelNote").innerHTML = "<b>출장비 " + man(TRAVEL_FEE) + "만원</b>" + esc(t.coach) + " 소장님이 설명회 장소까지 약 " + Math.round(t.hours) + "시간 이동하셔서 출장비 <b>" + man(TRAVEL_FEE) + "만원</b>이 더해져요. (예상 금액에 포함 · VAT 별도)";
+    if (t) $("travelNote").innerHTML = "<b>출장비 " + man(TRAVEL_FEE) + "만원</b>신청 지역에 따른 출장비가 반영되었습니다.";
     $("sumPriceNote").innerHTML = '<em class="vat">VAT 별도</em>' + (t ? " · 출장비 " + man(TRAVEL_FEE) + "만원 포함" : "");
   }
 
