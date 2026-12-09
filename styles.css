@@ -1309,3 +1309,19 @@ body { color: var(--ink); }
 .ec-target { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--blue-08); font-size: 13px; line-height: 1.45; color: var(--ink); font-weight: 600; }
 .ec-target b { flex: none; color: var(--blue); font-weight: 800; }
 .rh .inline-link { border: 0; background: none; padding: 0; color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* 2026-12-09 전문가 라인업 — 소장님 프로필이 이름 순으로 옆으로 흐름 */
+.roll { position: relative; overflow: hidden; margin: 28px -24px 0; padding: 4px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
+.roll-track { display: flex; width: max-content; animation: roll linear infinite; }
+.roll:hover .roll-track, .roll:focus-within .roll-track { animation-play-state: paused; }
+.roll-dup { display: flex; }
+.roll-item { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px; margin-right: 14px; padding: 20px 12px 18px; border: 1px solid #e8ebf0; border-radius: 16px; background: #fff; font: inherit; text-align: center; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.roll-item:hover { border-color: #cfd8e8; box-shadow: var(--shadow); transform: translateY(-2px); }
+.roll-item .avatar { margin-bottom: 4px; }
+.roll-item b { font-size: 15px; font-weight: 700; color: var(--ink); }
+.roll-item span { font-size: 12px; line-height: 1.45; color: var(--ink-60); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+@keyframes roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .roll-track { animation: none; } .roll { overflow-x: auto; } }
+@media (max-width: 640px) { .roll { margin: 22px -16px 0; } .roll-item { width: 128px; padding: 16px 10px 14px; } }
+.ec-other { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: 6px; background: rgba(17, 17, 17, .78); color: #fff; font-size: 12px; font-weight: 700; }

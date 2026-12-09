@@ -596,6 +596,20 @@
     $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 전문가 " + n + "명</b>" : "";
   }
 
+  // 전문가 라인업 — 설명회를 등록한 소장님을 이름 순으로 흘려 보냄 (같은 줄을 두 번 이어 붙여 끊김 없이)
+  function renderLineup() {
+    var cs = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; })
+      .slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+    if (!cs.length) { $("lineupRoll").innerHTML = ""; return; }
+    var row = cs.map(function (c) {
+      var sub = c.slogan[0] || (c.history[0] || "");
+      return '<button type="button" class="roll-item" data-lineup="' + esc(c.name) + '">' + avatar(c, "lg") +
+        '<b>' + esc(c.name) + "</b>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + "</button>";
+    }).join("");
+    $("lineupRoll").innerHTML = '<div class="roll-track" style="animation-duration:' + Math.max(30, cs.length * 4) + 's">' + row +
+      '<span class="roll-dup" aria-hidden="true">' + row.replace(/data-lineup=/g, "tabindex=\"-1\" data-lineup=") + "</span></div>";
+  }
+
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
 
   var REC = { mode: "", items: [], Q: null };
@@ -1376,6 +1390,8 @@
     // 공통
     initPhoto();
     document.addEventListener("click", function (e) {
+      var lu = e.target.closest("[data-lineup]");
+      if (lu) { openDetail(findCoach(lu.dataset.lineup)); return; }
       var zm = e.target.closest("[data-zoom]");
       if (zm) { openPhoto(+zm.dataset.zoom); return; }
       var tc = e.target.closest("[data-tc]");
@@ -1484,6 +1500,7 @@
     load().then(function (d) {
       useData(d);
       renderHero();
+      renderLineup();
       renderAllCount();
       if ($("allModal").open) renderAll();
       go(step);

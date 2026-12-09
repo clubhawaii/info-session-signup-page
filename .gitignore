@@ -13,6 +13,7 @@ dist/
 *.png
 !logo.png
 !photos/*.jpg
+!thumbs/*.jpg
 *.txt
 이즈유 프로필 브랜딩 이미지/
 seed/
