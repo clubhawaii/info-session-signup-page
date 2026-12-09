@@ -270,8 +270,25 @@
     t._text = norm([t.name, t.area, list(t.cats || t.cat).join("|"), list(t.targets).join("|"), t.intro, lines(t.points).join("|")].join("|"));
     t._kw = DICT.filter(function (e) { return hasAny(t._text, e.terms); });
   }
+  function ptypeOf(t) { return areaPage(t.area) === "biz" ? "biz" : "edu"; }
+  // 검색 결과에서 다른 상품의 설명회를 누르면 그 상품으로 바꿈 (검색어는 그대로)
+  function ensurePtype(t) {
+    var id = ptypeOf(t);
+    if (!t || id === S.ptype) return;
+    var q = S.q, had = S.picked.length;
+    setPtype(id);
+    S.q = q;
+    renderFind(); renderCoaches(); renderSummary();
+    toast("「" + (((C.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || {}).name || "") + "」로 바꿨어요" + (had ? " (고르신 설명회는 다시 골라 주세요)" : ""));
+  }
+  // 이름 검색으로 프로필 열기 — 지금 상품에 설명회가 없으면 설명회가 있는 상품으로 바꿔서
+  function openCoach(c) {
+    if (!c.topics.length) ensurePtype((S.ptype === "biz" ? c.edu : c.biz)[0]);
+    openDetail(c);
+  }
+  function topicOf(c, name) { return c.edu.concat(c.biz).filter(function (t) { return t.name === name; })[0]; }
   function topicGrades(c, t) {
-    if (S.ptype === "biz") {
+    if (ptypeOf(t) === "biz") {
       var bt = list(t.targets).filter(function (x) { return GRADES.biz.indexOf(x) >= 0; });
       return bt.length ? bt : c.bizTargets;
     }
@@ -309,10 +326,11 @@
     var gs = effGrades(), who = qCoaches(S.q);
     var out = [];
     S.coaches.forEach(function (c) {
-      c.topics.forEach(function (t) {
+      (S.q.trim() ? c.edu.concat(c.biz) : c.topics).forEach(function (t) {   // 검색할 때는 모든 설명회에서
         prepTopic(c, t);
         var g = topicGrades(c, t);
         if (who.length && who.indexOf(c) < 0) return;
+        if (ptypeOf(t) !== S.ptype && gs.length) return;   // 학년으로 거를 때는 지금 상품 설명회만
         if (!gs.length || !g.length || gs.some(function (x) { return g.indexOf(x) >= 0; })) out.push({ c: c, t: t });
       });
     });
@@ -363,7 +381,7 @@
   }
   // 대상 — 시트 「대상」 칸(학부모·학생 등) + 학년
   function targetLine(c, t) {
-    var who = list(t.targets), g = S.ptype === "biz" ? [] : topicGrades(c, t);
+    var who = list(t.targets), g = ptypeOf(t) === "biz" ? [] : topicGrades(c, t);
     var gtxt = g.length && g.length < GRADES.edu.length ? g.join("·") : "";
     var txt = [who.join(", "), gtxt].filter(Boolean).join(" · ");
     return txt ? '<div class="ec-target"><b>대상</b><span>' + esc(txt) + "</span></div>" : "";
@@ -373,7 +391,8 @@
     var tags = x.hit.length ? x.hit : t._kw.map(function (k) { return k.k; }).concat(list(t.cats || t.cat));
     tags = uniq(tags).slice(0, 3);
     return '<div class="ecard' + (on ? " on" : "") + '" role="button" tabindex="0" data-c="' + esc(c.name) + '" data-t="' + esc(t.name) + '">' +
-      '<div class="ec-thumb">' + thumbHtml(c, t) + (badge ? '<span class="ec-badge">추천</span>' : "") + "</div>" +
+      '<div class="ec-thumb">' + thumbHtml(c, t) + (badge ? '<span class="ec-badge">추천</span>' : "") +
+      (ptypeOf(t) !== S.ptype ? '<span class="ec-other">' + esc(((C.PRODUCTS || []).filter(function (p) { return p.id === ptypeOf(t); })[0] || {}).name || "") + "</span>" : "") + "</div>" +
       '<div class="ec-body"><div class="ec-title">' + esc(t.name) + "</div>" +
       '<div class="ec-coach">' + avatar(c, "xs") + "<span>" + esc(c.name) + "</span></div>" +
       targetLine(c, t) +
@@ -521,7 +540,7 @@
     renderSummary();
     jumpTo(q ? "resultHead" : "find");
     var c = exactCoach(q);
-    if (c) setTimeout(function () { openDetail(c); }, 450);
+    if (c) setTimeout(function () { openCoach(c); }, 450);
   }
   // 메뉴·버튼으로 섹션 이동 (다른 단계에 있으면 첫 단계로 돌아가서)
   function jumpTo(id) {
@@ -1233,7 +1252,7 @@
     attachSuggest($("q"), function (v) {
       S.q = v; renderFind(); renderCoaches(); renderSummary();
       var c = exactCoach(v);
-      if (c) openDetail(c); else jumpTo("resultHead");
+      if (c) openCoach(c); else jumpTo("resultHead");
     });
     $("resultHead").addEventListener("click", function (e) {
       var b = e.target.closest("[data-profile]");
@@ -1249,18 +1268,18 @@
       if (e.key === "Enter" && !e.defaultPrevented) {
         e.target.blur();
         var c = exactCoach(e.target.value);
-        if (c) openDetail(c); else if (S.q) jumpTo("resultHead");
+        if (c) openCoach(c); else if (S.q) jumpTo("resultHead");
       }
     });
     // 카드를 누르면 자세히 보기 — 담기는 카드 안 버튼과 상세 창 버튼으로
     $("coachList").addEventListener("click", function (e) {
       if (e.target.closest("[data-more]") || e.target.closest("[data-pick]") || e.target.closest("[data-tc]") || e.target.closest("button")) return;   // 아래 공통 처리
       var card = e.target.closest("[data-c]");
-      if (card) openDetail(findCoach(card.dataset.c), card.dataset.t);
+      if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
     });
     $("coachList").addEventListener("keydown", function (e) {
       var card = e.target.closest("[data-c]");
-      if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetail(findCoach(card.dataset.c), card.dataset.t); }
+      if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
     });
     $("coachDetail").addEventListener("click", function (e) {
       var t = e.target.closest("[data-tab]");
@@ -1396,7 +1415,9 @@
       if (zm) { openPhoto(+zm.dataset.zoom); return; }
       var tc = e.target.closest("[data-tc]");
       if (tc) {
-        pickTopic(findCoach(tc.dataset.tc), tc.dataset.tt);
+        var pc = findCoach(tc.dataset.tc);
+        if (pc) ensurePtype(topicOf(pc, tc.dataset.tt));
+        pickTopic(pc, tc.dataset.tt);
         if (tc.hasAttribute("data-closeafter") && tc.closest("dialog")) tc.closest("dialog").close();
         return;
       }
