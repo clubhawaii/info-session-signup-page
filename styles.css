@@ -1260,3 +1260,19 @@ body { color: var(--ink); }
   .lp-about-in { padding: 28px 22px; }
   .lp-about h2 { font-size: 17px; }
 }
+
+/* 2026-12-09 바로가기: 개수와 상관없이 PC에서는 한 줄로 (아이콘 위 · 글자 아래) */
+.lp-quick { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.qk { flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 18px 8px 16px; text-align: center; }
+@media (max-width: 960px) {
+  .lp-quick { display: flex; overflow-x: auto; }
+  .qk { flex-direction: row; padding: 12px 14px; }
+}
+
+/* 연관검색어 (입력 중 자동완성) */
+.lp-search { position: relative; }
+.sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15, 23, 42, .14); max-height: 340px; overflow-y: auto; text-align: left; }
+.sugg li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.35; }
+.sugg li.on, .sugg li:hover { background: var(--blue-08); }
+.sugg li b { color: var(--blue); font-weight: 800; }
+.sugg li em { flex: none; margin-left: auto; font-style: normal; font-size: 12px; font-weight: 600; color: var(--ink-40); }

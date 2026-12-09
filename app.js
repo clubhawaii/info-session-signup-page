@@ -325,7 +325,7 @@
   // 바로가기 키워드 → 아이콘 (없으면 돋보기)
   var KW_ICON = { "고교 분석": "school", "특목·자사": "medal", "겨울방학": "snow", "공부법": "book", "세특": "doc", "수행평가": "check",
     "2028 대입": "cap", "예비고1": "rocket", "학습습관": "clock", "상담·CS": "headset", "학부모 커뮤니케이션": "chat",
-    "마케팅·홍보": "mega", "AI·미니앱 활용": "phone", "설명회 기획·운영": "board", "리더십": "star" };
+    "마케팅·홍보": "mega", "AI 활용": "phone", "설명회 기획·운영": "board", "리더십": "star" };
   function icon(name) {
     var d = ICONS[name] || ICONS.search;
     return '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="f" d="' + d[0] + '"/><path class="s" d="' + d[1] + '"/></svg>';
@@ -335,6 +335,76 @@
       var on = norm(S.q) === norm(k);
       return '<button type="button" class="qk' + (on ? " on" : "") + '" data-kw="' + esc(k) + '"><span class="qi">' + icon(KW_ICON[k]) + "</span>" + esc(k) + "</button>";
     }).join("");
+  }
+  /* ---------- 연관검색어 — 입력하는 동안 아래에 맞는 키워드·설명회·강연자를 띄움 ("데" → 데이터…) ---------- */
+  var CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  function choOf(s) { return String(s).replace(/[가-힣]/g, function (ch) { return CHO.charAt(Math.floor((ch.charCodeAt(0) - 44032) / 588)); }); }
+  var POOL = null, POOL_N = -1;
+  function suggestPool() {
+    if (POOL && POOL_N === S.coaches.length) return POOL;
+    var seen = {}; POOL = [];
+    function add(t, kind, alt) {
+      t = String(t || "").trim(); var n = norm(t);
+      if (!t || n.length < 2 || seen[n]) return;
+      seen[n] = 1; POOL.push({ t: t, n: n, c: choOf(n), kind: kind, alt: (alt || []).map(norm) });
+    }
+    DICT.forEach(function (e) { add(e.k, "키워드", (window.KEYWORDS || []).filter(function (x) { return x.k === e.k; }).map(function (x) { return (x.syn || []).join("|"); }).join("|").split("|")); });
+    S.coaches.forEach(function (c) { c.edu.concat(c.biz).forEach(function (t) { add(t.name, "설명회"); }); });
+    S.coaches.forEach(function (c) { add(c.name, "강연자"); });
+    POOL_N = S.coaches.length;
+    return POOL;
+  }
+  function suggestList(raw) {
+    var words = String(raw || "").trim().split(/\s+/), tries = [raw, words[words.length - 1]];
+    for (var k = 0; k < tries.length; k++) {
+      var q = norm(tries[k]).replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, function (j) { return /^[ㄱ-ㅎ]+$/.test(norm(tries[k])) ? j : ""; });
+      if (!q) continue;
+      var jamo = /^[ㄱ-ㅎ]+$/.test(q), out = [];
+      suggestPool().forEach(function (e) {
+        var sc = -1;
+        if (jamo) { if (e.c.indexOf(q) === 0) sc = 0; else if (e.c.indexOf(q) > 0) sc = 2; }
+        else if (e.n.indexOf(q) === 0) sc = e.n === q ? 0 : 0.1;
+        else if (e.alt.some(function (a) { return a.indexOf(q) === 0; })) sc = 1;
+        else if (e.n.indexOf(q) > 0) sc = 2;
+        if (sc >= 0) out.push({ e: e, sc: sc + (e.kind === "키워드" ? 0 : e.kind === "설명회" ? 0.3 : 0.6) });
+      });
+      out.sort(function (a, b) { return a.sc - b.sc || a.e.t.length - b.e.t.length; });
+      if (out.length) return { q: tries[k], items: out.slice(0, 8).map(function (x) { return x.e; }) };
+    }
+    return { q: raw, items: [] };
+  }
+  function attachSuggest(input, onPick) {
+    var box = document.createElement("ul"), act = -1, items = [];
+    box.className = "sugg"; box.hidden = true;
+    input.parentNode.appendChild(box);
+    function hide() { box.hidden = true; act = -1; }
+    function show() {
+      var r = suggestList(input.value), q = String(r.q || "").trim().toLowerCase();
+      items = r.items; act = -1;
+      if (!items.length || !input.value.trim()) return hide();
+      box.innerHTML = items.map(function (e, i) {
+        var t = esc(e.t), at = q ? e.t.toLowerCase().indexOf(q) : -1;
+        if (at >= 0) t = esc(e.t.slice(0, at)) + "<b>" + esc(e.t.slice(at, at + q.length)) + "</b>" + esc(e.t.slice(at + q.length));
+        return '<li data-i="' + i + '"><span>' + t + "</span><em>" + e.kind + "</em></li>";
+      }).join("");
+      box.hidden = false;
+    }
+    function mark() { [].forEach.call(box.children, function (li, i) { li.classList.toggle("on", i === act); }); }
+    function pick(i) { var e = items[i]; if (!e) return; input.value = e.t; hide(); onPick(e.t); }
+    input.addEventListener("input", show);
+    input.addEventListener("focus", function () { if (input.value.trim()) show(); });
+    input.addEventListener("blur", function () { setTimeout(hide, 150); });
+    input.addEventListener("keydown", function (ev) {
+      if (box.hidden) return;
+      if (ev.key === "ArrowDown") { act = Math.min(items.length - 1, act + 1); mark(); ev.preventDefault(); }
+      else if (ev.key === "ArrowUp") { act = Math.max(-1, act - 1); mark(); ev.preventDefault(); }
+      else if (ev.key === "Enter" && act >= 0) { ev.preventDefault(); pick(act); }
+      else if (ev.key === "Escape") hide();
+    });
+    box.addEventListener("mousedown", function (ev) {
+      var li = ev.target.closest("li"); if (!li) return;
+      ev.preventDefault(); pick(+li.dataset.i);
+    });
   }
   // 검색어를 넣고 신청 화면(학년 칸)으로 내려감
   function searchFor(q) {
@@ -1067,6 +1137,9 @@
       renderSummary();
       if (!S.grades.length) toast((S.ptype === "biz" ? "교육 대상" : "학년") + "을 먼저 골라 주세요.");
     });
+    // 연관검색어
+    attachSuggest($("heroQ"), function (v) { searchFor(v); });
+    attachSuggest($("q"), function (v) { S.q = v; renderFind(); renderCoaches(); renderSummary(); });
     $("q").addEventListener("input", function (e) {
       S.q = e.target.value;
       renderFind();

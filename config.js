@@ -80,7 +80,7 @@ window.APP_CONFIG = {
     { name: "학부모 설명회", page: "edu", cats: ["고교선택", "중학 학교분석", "학년 전환", "고교학점제·선택과목", "대입 전략"] },
     { name: "학생 특강", page: "edu", cats: ["공부법·자기주도학습", "진로·진학", "자소서·면접"] },
     { name: "강사·조직원 교육", page: "biz", cats: ["상담·CS", "관리 공통기준", "학부모 커뮤니케이션", "마인드셋·태도"] },
-    { name: "원장 경영 교육", page: "biz", cats: ["마케팅·홍보", "AI·미니앱 활용", "설명회 기획·운영", "경영 전략·리더십"] },
+    { name: "원장 경영 교육", page: "biz", cats: ["마케팅·홍보", "AI 활용", "설명회 기획·운영", "경영 전략·리더십"] },
     { name: "단체·연합회 특강", page: "biz", cats: ["연합회·스터디 모임", "기업·기관 교육"] }
   ],
   TOPIC_TARGETS: ["초등 학부모", "중등 학부모", "고등 학부모", "초등학생", "중학생", "고등학생", "강사·직원", "원장", "기업·기관·단체"],
@@ -103,6 +103,8 @@ window.APP_CONFIG = {
   // 사진을 바꾸면 주소가 달라져 맞춤이 풀림 → 새 사진도 맞추려면 여기 한 줄 추가
   PHOTO_FOCUS: {
     "photos/tony.jpg": { x: 50.7, y: 37.6, zoom: 1.23 },   // Tony
+    "photos/kim-sehyung.jpg": { x: 42.6, y: 43.4, zoom: 1.19 },   // 김세형
+    "photos/park-hyunsook.jpg": { x: 60.3, y: 40.6, zoom: 1.39 },   // 박현숙
     "https://lh3.googleusercontent.com/d/1zWpwccR2RBWw1qr0LXp-8NI6PW5lSG7W": { x: 50.2, y: 35.7, zoom: 1.32 },   // 강석
     "https://lh3.googleusercontent.com/d/15sWPS4hrZLjhIrzhcEeZzHsCe-e30Tv0": { x: 50.0, y: 38.6, zoom: 1.0 },   // 권정안
     "https://lh3.googleusercontent.com/d/1q5czyl7rT7UOdU1uV-ffIcHYUDgRkReX": { x: 50.0, y: 54.9, zoom: 1.0 },   // 김광운
@@ -124,6 +126,8 @@ window.APP_CONFIG = {
   },
   // 시트 사진 대신 쓸 사진 (이름: 저장소 안 파일)
   PHOTO_OVERRIDE: {
-    "Tony": "photos/tony.jpg"   // 임점섭.jpg를 줄인 것
+    "Tony": "photos/tony.jpg",   // 임점섭.jpg를 줄인 것
+    "김세형": "photos/kim-sehyung.jpg",   // 누끼 + 넥타이색 연한 배경 (2026-12-09)
+    "박현숙": "photos/park-hyunsook.jpg"   // 누끼 + 연한 배경 (2026-12-09)
   }
 };
