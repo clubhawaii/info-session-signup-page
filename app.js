@@ -96,6 +96,8 @@
   }
   function avatar(c, size) {
     var cls = "avatar" + (size ? " " + size : "");
+    var f = (C.PHOTO_FOCUS || {})[c.name];
+    if (c.photo && f) return '<div class="' + cls + ' focus"><img src="' + esc(c.photo) + '" alt="" style="width:' + (f.zoom || 1) * 100 + '%;transform:translate(-' + f.x + '%,-' + f.y + '%)"></div>';
     if (c.photo) return '<div class="' + cls + '"><img src="' + esc(c.photo) + '" alt=""></div>';
     return '<div class="' + cls + '">' + esc(c.name.replace(/^예시\s*강연자\s*/, "").charAt(0)) + "</div>";
   }
