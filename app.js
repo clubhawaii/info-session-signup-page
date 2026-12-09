@@ -632,6 +632,7 @@
   function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
 
   var REC = { mode: "", items: [], Q: null };
+  var SHOW = 9, LIST_N = SHOW, LIST_KEY = "";
   function renderCoaches() {
     var unit = S.ptype === "biz" ? "교육 대상" : "학년";
     REC = recommendTopics();
@@ -641,11 +642,15 @@
     if (!n) head = '<div class="rh"><h3>아직 ' + (gs.length ? "이 " + (S.ptype === "biz" ? "대상" : "학년") + " " : "") + '설명회가 없습니다</h3><span>원하시는 내용을 <a class="inline-link" data-contact href="' + esc(C.CONTACT_URL || "#") + '" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널</a>로 알려 주시면 맞는 설명회를 찾아 드리겠습니다.</span></div>';
     else if (REC.mode === "match") head = '<div class="rh"><h3>찾으시는 주제와 맞는 설명회</h3><span>' + n + "개</span></div>";
     else if (REC.mode === "coach") head = '<div class="rh"><h3>' + esc(REC.who.map(function (c) { return c.name; }).join(", ")) + " 소장님 " + esc(gtxt) + "설명회</h3><span>" + n + '개 · <button type="button" class="inline-link" data-profile="' + esc(REC.who[0].name) + '">프로필 보기 ›</button></span></div>';
-    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회") + "</h3><span>" + n + "개 · 주제를 입력하면 맞는 설명회를 먼저 보여 드립니다</span></div>";
+    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회") + "</h3></div>";
     else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p></div>";
     $("resultHead").innerHTML = head;
     var top = C.TOP_BADGE || 3;
-    $("coachList").innerHTML = REC.items.map(function (x, i) { return eduCard(x, REC.mode === "match" && i < top); }).join("");
+    // 처음엔 SHOW개만, 「설명회 더 보기」로 SHOW개씩 더 (검색어·학년·상품이 바뀌면 처음부터)
+    var key = [S.ptype, S.q, gs.join("|")].join("/");
+    if (key !== LIST_KEY) { LIST_KEY = key; LIST_N = SHOW; }
+    $("coachList").innerHTML = REC.items.slice(0, LIST_N).map(function (x, i) { return eduCard(x, REC.mode === "match" && i < top); }).join("") +
+      (n > LIST_N ? '<button type="button" class="list-more" data-listmore>설명회 더 보기 <b>' + LIST_N + " / " + n + "</b></button>" : "");
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
     $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다. (설명회를 눌러 강연자 소개에서 선택 · 금액은 담당자가 안내 · 진행일 3주 전까지)</p>';
@@ -1273,6 +1278,7 @@
     });
     // 카드를 누르면 자세히 보기 — 담기는 카드 안 버튼과 상세 창 버튼으로
     $("coachList").addEventListener("click", function (e) {
+      if (e.target.closest("[data-listmore]")) { LIST_N += SHOW; renderCoaches(); return; }
       if (e.target.closest("[data-more]") || e.target.closest("[data-pick]") || e.target.closest("[data-tc]") || e.target.closest("button")) return;   // 아래 공통 처리
       var card = e.target.closest("[data-c]");
       if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
