@@ -279,7 +279,7 @@
     setPtype(id);
     S.q = q;
     renderFind(); renderCoaches(); renderSummary();
-    toast("「" + (((C.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || {}).name || "") + "」로 바꿨어요" + (had ? " (고르신 설명회는 다시 골라 주세요)" : ""));
+    toast("「" + (((C.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || {}).name || "") + "」로 변경했습니다" + (had ? " (고르신 설명회는 다시 골라 주세요)" : ""));
   }
   // 이름 검색으로 프로필 열기 — 지금 상품에 설명회가 없으면 설명회가 있는 상품으로 바꿔서
   function openCoach(c) {
@@ -409,7 +409,7 @@
     }).join("");
     $("ptypeDesc").textContent = ((C.PRODUCTS || []).filter(function (p) { return p.id === S.ptype; })[0] || {}).desc || "";
     renderQuick();
-    $("gradeTitle").innerHTML = (S.ptype === "biz" ? "교육 대상을 골라 주세요" : "설명회를 들을 학년") + " <em>선택 · 안 고르면 전체에서 찾아요</em>";
+    $("gradeTitle").innerHTML = (S.ptype === "biz" ? "교육 대상을 골라 주세요" : "설명회를 들을 학년") + " <em>선택 · 안 고르면 전체에서 찾습니다</em>";
     $("gradeChips").innerHTML = gradeList().map(function (g) {
       var on = S.grades.indexOf(g) >= 0;
       return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-grade="' + esc(g) + '">' + esc(g) + "</button>";
@@ -557,18 +557,18 @@
   function openInfo(key) {
     var custom = (C.KINDS || []).filter(function (k) { return k.id === "custom"; })[0] || {};
     var html = {
-      flow: "<h3>진행 순서</h3><p class=\"sub\">신청만으로 일정이 확정되지는 않아요.</p><ol class=\"flow info-flow\">" +
-        "<li class=\"on\"><b>설명회 찾기 · 신청</b><span>원하는 설명회를 찾아 선택하고, 날짜·시간을 골라 신청해요</span></li>" +
-        "<li><b>소장님 일정 확인</b><span>고르신 소장님께 일정이 되는지 먼저 확인해요</span></li>" +
-        "<li><b>담당자 연락 · 조율</b><span>소장님이 가능하다고 답하면 담당자가 조율한 뒤 연락드려요</span></li>" +
-        "<li><b>확정 · 결제 안내</b><span>확정 일정과 금액을 알림톡으로 보내 드려요</span></li>" +
+      flow: "<h3>진행 순서</h3><p class=\"sub\">신청만으로 일정이 확정되지는 않습니다.</p><ol class=\"flow info-flow\">" +
+        "<li class=\"on\"><b>설명회 찾기 · 신청</b><span>원하는 설명회를 찾아 선택하고, 날짜·시간을 골라 신청합니다</span></li>" +
+        "<li><b>소장님 일정 확인</b><span>고르신 소장님께 일정이 되는지 먼저 확인합니다</span></li>" +
+        "<li><b>담당자 연락 · 조율</b><span>소장님이 가능하다고 답하면 담당자가 조율한 뒤 연락드립니다</span></li>" +
+        "<li><b>확정 · 결제 안내</b><span>확정 일정과 금액을 알림톡으로 보내 드립니다</span></li>" +
         "<li><b>설명회 진행</b></li></ol>",
-      price: "<h3>가격 안내</h3><p class=\"sub\">설명회 1회 기준, 모두 VAT 별도예요.</p><table class=\"policy info-price\"><tr><th>강연 시간</th><th>회원</th><th>비회원</th></tr>" +
+      price: "<h3>가격 안내</h3><p class=\"sub\">설명회 1회 기준, 모두 VAT 별도입니다.</p><table class=\"policy info-price\"><tr><th>강연 시간</th><th>회원</th><th>비회원</th></tr>" +
         DURS.map(function (d) { return "<tr><th>" + esc(d.label) + "</th><td><b>" + man(d.member) + "만원</b></td><td>" + man(d.nonmember) + "만원</td></tr>"; }).join("") +
-        "</table><ul class=\"dots\"><li>회원은 클럽하와이 회원 기준이며, 담당자 연락 때 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 내용을 확인한 뒤 금액을 따로 안내드려요.</li><li>강연자 이동 시간이 2시간 이상이면 <b>출장비 " + man(TRAVEL_FEE) + "만원</b>이 더해져요.</li></ul>",
+        "</table><ul class=\"dots\"><li>회원은 클럽하와이 회원 기준이며, 담당자 연락 때 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 내용을 확인한 뒤 금액을 따로 안내드립니다.</li><li>강연자 이동 시간이 2시간 이상이면 <b>출장비 " + man(TRAVEL_FEE) + "만원</b>이 추가됩니다.</li></ul>",
       custom: "<h3>" + esc(custom.name || "맞춤 설명회") + "</h3><p class=\"sub\">" + esc(custom.desc || "") + "</p><ul class=\"dots\">" +
         "<li>원하시는 주제, 대상(학년·학교), 우리 지역·학원의 특징을 요청사항에 적어 주세요.</li>" +
-        "<li>" + esc(custom.note || "") + "</li><li>준비 기간이 필요해 진행일 3주 뒤 날짜부터 고를 수 있어요.</li></ul>",
+        "<li>" + esc(custom.note || "") + "</li><li>준비 기간이 필요해 진행일 3주 뒤 날짜부터 고를 수 있습니다.</li></ul>",
       shoot: "<h3>촬영·게시 안내</h3>" + [].map.call(document.querySelectorAll("#step4 .rule-box"), function (b) { return '<div class="rule-box">' + b.innerHTML + "</div>"; }).join("")
     }[key];
     if (!html) return;
@@ -593,7 +593,7 @@
     if (ALL_CAT && cats.indexOf(ALL_CAT) < 0) ALL_CAT = "";
     var shown = items.filter(function (x) { return !ALL_CAT || list(x.t.cats || x.t.cat).indexOf(ALL_CAT) >= 0; });
     $("allBody").innerHTML = "<h3>등록된 설명회 전체보기</h3>" +
-      '<p class="sub">강연자 ' + uniq(items.map(function (x) { return x.c.name; })).length + "명 · 설명회 " + items.length + "개 · 설명회를 누르면 강연자 소개와 함께 볼 수 있어요.</p>" +
+      '<p class="sub">강연자 ' + uniq(items.map(function (x) { return x.c.name; })).length + "명 · 설명회 " + items.length + "개 · 설명회를 누르면 강연자 소개와 함께 볼 수 있습니다.</p>" +
       (cats.length > 1 ? '<div class="chips wrap-chips all-cats">' + [""].concat(cats).map(function (k) {
         var on = k === ALL_CAT;
         return '<button type="button" class="chip sm' + (on ? " on" : "") + '" data-allcat="' + esc(k) + '">' + esc(k || "전체") + "</button>";
@@ -602,7 +602,7 @@
         var t = x.t, meta = [list(t.cats || t.cat).join(", "), list(t.targets).join(", ")].filter(Boolean).join(" · ");
         return '<li><button type="button" class="all-row" data-allc="' + esc(x.c.name) + '">' + avatar(x.c, "sm") +
           '<span class="all-txt"><b>' + esc(t.name) + "</b><span>" + esc(x.c.name) + (meta ? " · " + esc(meta) : "") + "</span></span><i>›</i></button></li>";
-      }).join("") + "</ul>" : '<p class="muted">' + (S.coaches.length ? "아직 등록된 설명회가 없어요." : "설명회를 불러오는 중이에요…") + "</p>");
+      }).join("") + "</ul>" : '<p class="muted">' + (S.coaches.length ? "아직 등록된 설명회가 없습니다." : "설명회를 불러오는 중입니다…") + "</p>");
   }
   function openAll() {
     renderAll();
@@ -638,17 +638,17 @@
     var gs = effGrades(), gtxt = gs.length ? gs.join(", ") + " " : "";
     S.mode = REC.mode;
     var n = REC.items.length, head = "";
-    if (!n) head = '<div class="rh"><h3>아직 ' + (gs.length ? "이 " + (S.ptype === "biz" ? "대상" : "학년") + " " : "") + '설명회가 없어요</h3><span>원하시는 내용을 <a class="inline-link" data-contact href="' + esc(C.CONTACT_URL || "#") + '" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널</a>로 알려 주시면 맞는 설명회를 찾아 드릴게요.</span></div>';
+    if (!n) head = '<div class="rh"><h3>아직 ' + (gs.length ? "이 " + (S.ptype === "biz" ? "대상" : "학년") + " " : "") + '설명회가 없습니다</h3><span>원하시는 내용을 <a class="inline-link" data-contact href="' + esc(C.CONTACT_URL || "#") + '" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널</a>로 알려 주시면 맞는 설명회를 찾아 드리겠습니다.</span></div>';
     else if (REC.mode === "match") head = '<div class="rh"><h3>찾으시는 주제와 맞는 설명회</h3><span>' + n + "개</span></div>";
     else if (REC.mode === "coach") head = '<div class="rh"><h3>' + esc(REC.who.map(function (c) { return c.name; }).join(", ")) + " 소장님 " + esc(gtxt) + "설명회</h3><span>" + n + '개 · <button type="button" class="inline-link" data-profile="' + esc(REC.who[0].name) + '">프로필 보기 ›</button></span></div>';
-    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회") + "</h3><span>" + n + "개 · 주제를 입력하면 맞는 설명회를 먼저 보여 드려요</span></div>";
-    else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없어요</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드려요. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있어요.</p></div>";
+    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회") + "</h3><span>" + n + "개 · 주제를 입력하면 맞는 설명회를 먼저 보여 드립니다</span></div>";
+    else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p></div>";
     $("resultHead").innerHTML = head;
     var top = C.TOP_BADGE || 3;
     $("coachList").innerHTML = REC.items.map(function (x, i) { return eduCard(x, REC.mode === "match" && i < top); }).join("");
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
-    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있어요. (설명회를 눌러 강연자 소개에서 선택 · 금액은 담당자가 안내 · 진행일 3주 전까지)</p>';
+    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다. (설명회를 눌러 강연자 소개에서 선택 · 금액은 담당자가 안내 · 진행일 3주 전까지)</p>';
   }
 
   function togglePick(c) {
@@ -674,7 +674,7 @@
       delete S.product[old];
       return old;
     }
-    toast("강연자는 " + MAX_PICKS + "명까지 선택할 수 있어요.");
+    toast("강연자는 " + MAX_PICKS + "명까지 선택할 수 있습니다.");
     return false;
   }
 
@@ -713,7 +713,7 @@
   }
   function customTopicCard(c) {
     return '<div class="tcard custom' + (topicOn(c, CUSTOM) ? " on" : "") + '"><div class="tc-cat">맞춤 · 금액 별도 안내</div><div class="tc-name">' + esc(CUSTOM) + "</div>" +
-      '<p class="tc-intro">지역·학교·학원 상황에 맞춰 이 학원만을 위해 새로 준비해요. 진행일 ' + (CUSTOM_DAYS / 7) + "주 전까지 신청 · 원하시는 내용은 요청사항에 적어 주세요.</p>" + topicBtn(c, CUSTOM) + "</div>";
+      '<p class="tc-intro">지역·학교·학원 상황에 맞춰 이 학원만을 위해 새로 준비합니다. 진행일 ' + (CUSTOM_DAYS / 7) + "주 전까지 신청 · 원하시는 내용은 요청사항에 적어 주세요.</p>" + topicBtn(c, CUSTOM) + "</div>";
   }
   function topicOn(c, name) { return S.picked.indexOf(c.name) >= 0 && S.product[c.name] === name; }
   function topicBtn(c, name) {
@@ -768,7 +768,7 @@
         return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener"><span>' + esc(l.type || "링크") + "</span>" + esc(l.url.replace(/^https?:\/\/(www\.)?/i, "")) + "</a>";
       }).join("") + "</div>" : "") +
       (c.photos.length ? '<div class="photos">' + c.photos.map(function (p, i) { return '<img src="' + esc(p) + '" alt="현장 사진 ' + (i + 1) + '" loading="lazy" data-zoom="' + (i + (c.photo ? 1 : 0)) + '" title="눌러서 크게 보기">'; }).join("") + "</div>" : "");
-    if (!media) media = '<p class="muted">아직 등록된 강의 미리보기가 없어요.</p>';
+    if (!media) media = '<p class="muted">아직 등록된 강의 미리보기가 없습니다.</p>';
 
     var grades = S.ptype === "biz" ? c.bizTargets : c.grades;
     $("coachDetail").innerHTML =
@@ -880,9 +880,9 @@
     $("clashNotice").hidden = !bad.length;
     $("clashNotice").innerHTML = bad.map(function (n) {
       var b = clashOf(n, S.date, S.time);
-      return "<p><b>" + esc(n) + " 소장님</b>은 " + (b.time ? krTime(b.time) + "에 다른 설명회가 있어요. 다른 시간을 골라 보세요." : "이날 다른 일정이 있어요. 다른 날짜를 골라 보세요.") +
+      return "<p><b>" + esc(n) + " 소장님</b>은 " + (b.time ? krTime(b.time) + "에 다른 설명회가 있습니다. 다른 시간을 골라 보세요." : "이날 다른 일정이 있습니다. 다른 날짜를 골라 보세요.") +
         ' <button type="button" class="link" data-browse>다른 강연자 둘러보기</button></p>';
-    }).join("") + (bad.length ? '<p class="muted">확정된 일정 앞뒤 ' + (OVERLAP / 60) + "시간을 피해 골라 주시면 돼요.</p>" : "");
+    }).join("") + (bad.length ? '<p class="muted">확정된 일정 앞뒤 ' + (OVERLAP / 60) + "시간을 피해 골라 주시면 됩니다.</p>" : "");
     $("soonNotice").hidden = !(S.date && daysFromToday(S.date) < (C.WARN_DAYS || 21));
     var cu = hasCustom();
     $("reqTag").textContent = cu ? "맞춤 설명회 필수" : "선택";
@@ -895,7 +895,7 @@
     if (parse(s) < minDate()) { $("calMsg").textContent = hasCustom() ? "맞춤 설명회는 준비 기간이 필요해 진행일 최소 " + (CUSTOM_DAYS / 7) + "주 전까지만 신청할 수 있습니다." : "진행일 최소 2주 전까지만 신청할 수 있습니다."; return; }
     S.date = s;
     var off = S.picked.filter(function (n) { return dayOff(n, s); });
-    $("calMsg").textContent = off.length ? off.join(", ") + " 소장님은 이날 일정이 있어요." : "";
+    $("calMsg").textContent = off.length ? off.join(", ") + " 소장님은 이날 일정이 있습니다." : "";
     renderWhen();
   }
   function setTime() {
@@ -949,11 +949,11 @@
     }
     if (S.step === 3) {
       return { ok: whenDone(), label: "다음", txt: "<b>" + (S.date ? esc(krDate(S.date)) : "희망 날짜") + "</b>" +
-        (!S.date ? "날짜를 골라 주세요" : !S.time ? "시작 시간을 골라 주세요" : clashed().length ? "일정이 겹치는 소장님이 있어요" : needRequest() ? "맞춤 설명회 내용을 요청사항에 적어 주세요" : esc(krTime(S.time)) + " 시작") };
+        (!S.date ? "날짜를 골라 주세요" : !S.time ? "시작 시간을 골라 주세요" : clashed().length ? "일정이 겹치는 소장님이 있습니다" : needRequest() ? "맞춤 설명회 내용을 요청사항에 적어 주세요" : esc(krTime(S.time)) + " 시작") };
     }
     var left4 = formErrors().length;
     return { ok: !S.sending && !left4, soft: true, label: S.sending ? "신청 중…" : "신청하기",
-      txt: left4 ? "<b>필수 항목 " + left4 + "개 남음</b>모두 입력하면 신청할 수 있어요" : "<b>예상 " + esc(priceText()) + '</b><em class="vat">VAT 별도</em>' };
+      txt: left4 ? "<b>필수 항목 " + left4 + "개 남음</b>모두 입력하면 신청할 수 있습니다" : "<b>예상 " + esc(priceText()) + '</b><em class="vat">VAT 별도</em>' };
   }
 
   /* ---------- 출장비 — 강연자 출발 지역 → 설명회 장소 예상 이동 시간이 기준(travel.js) 이상이면 ---------- */
@@ -1001,7 +1001,7 @@
     save();
     each(document.querySelectorAll("[data-prev]"), function (b) { b.hidden = S.step === 1; });
     $("barTxt").innerHTML = st.txt;
-    $("sumNote").textContent = "강연자 일정을 확인한 뒤 담당자가 바로 연락드려요.";
+    $("sumNote").textContent = "강연자 일정을 확인한 뒤 담당자가 바로 연락드립니다.";
     if (S.step === 4) renderMember();
   }
 
@@ -1092,7 +1092,7 @@
     if (!fv("addr1")) bad("addr1", "학원 주소를 입력해 주세요.");
     else if (!fv("addr2")) bad("addr2", "상세 주소를 입력해 주세요.");
     if (!form.elements.venueSame.checked) {
-      if (!fv("vaddr1")) bad("vaddr1", "설명회 진행 장소를 입력하거나 「학원 주소와 같아요」를 체크해 주세요.");
+      if (!fv("vaddr1")) bad("vaddr1", "설명회 진행 장소를 입력하거나 「학원 주소와 같습니다」를 체크해 주세요.");
       else if (!fv("vaddr2")) bad("vaddr2", "상세 주소나 장소 이름을 입력해 주세요.");
     }
     AGREES.forEach(function (n) { if (!form.elements[n].checked) bad(n, ""); });
@@ -1499,7 +1499,7 @@
   /* ---------- 시작 ---------- */
   function init() {
     $("demoBar").hidden = !DEMO;
-    if (DEMO && REAL) $("demoText").textContent = "미리보기 — 실제 강연자 정보로 보여 드려요. 신청은 아직 저장되지 않습니다.";
+    if (DEMO && REAL) $("demoText").textContent = "미리보기 — 실제 강연자 정보로 보여 드립니다. 신청은 아직 저장되지 않습니다.";
     each(document.querySelectorAll(".retention"), function (el) { el.textContent = C.PRIVACY_RETENTION || ""; });
     each(document.querySelectorAll(".resp-h"), function (el) { el.textContent = HOURS; });
     each(document.querySelectorAll(".max-picks"), function (el) { el.textContent = MAX_PICKS; });

@@ -67,8 +67,8 @@
 
   function show(items) {
     $("myList").innerHTML = items.length
-      ? '<p class="my-count"><b>' + items.length + "건</b>의 신청 내역이 있어요.</p>" + items.map(card).join("")
-      : '<div class="panel my-empty"><b>휴대폰 번호와 성함을 한 번 더 확인해 주세요.</b><p>신청할 때 적은 정보와 같으면 바로 보여요. 새 설명회는 아래 「새 설명회 신청하기」에서 신청할 수 있어요.</p></div>';
+      ? '<p class="my-count"><b>' + items.length + "건</b>의 신청 내역이 있습니다.</p>" + items.map(card).join("")
+      : '<div class="panel my-empty"><b>휴대폰 번호와 성함을 한 번 더 확인해 주세요.</b><p>신청할 때 적은 정보와 같으면 바로 보입니다. 새 설명회는 아래 「새 설명회 신청하기」에서 신청할 수 있습니다.</p></div>';
     $("myList").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 

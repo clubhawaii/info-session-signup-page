@@ -87,7 +87,7 @@
       var hit = d.coaches.filter(function (c) {   // 번호가 여러 개면 쉼표로 구분
         return String(c.phone || "").split(",").some(function (p) { return digits(p) === phone; });
       })[0] || d.coaches[0];
-      return Promise.resolve(hit ? { ok: true, coach: hit } : { ok: false, error: "예시 데이터가 없어요." });
+      return Promise.resolve(hit ? { ok: true, coach: hit } : { ok: false, error: "예시 데이터가 없습니다." });
     }
     return post({ action: "profileLogin", phone: phone });
   }
@@ -100,7 +100,7 @@
     var draft = readDraft();
     if (draft && draft.base === JSON.stringify(P.orig)) {   // 같은 내용을 바탕으로 쓰던 임시 저장이 있으면 이어서
       P.cur = draft.cur;
-      toast("임시 저장된 내용을 불러왔어요.");
+      toast("임시 저장된 내용을 불러왔습니다.");
     }
     $("loginView").hidden = true;
     $("doneView").hidden = true;
@@ -173,7 +173,7 @@
       return YT[id] && YT[id].state === "bad" ? YT[id].msg : "";
     }
     if (t === "클럽하와이 블로그") return blogOk(u) ? "" : "클럽하와이 블로그(blog.naver.com/" + BLOG_ID + ")에 있는 글 하나의 주소를 넣어 주세요.";
-    if (t) return "이 구분은 이제 받지 않아요. 클럽하와이·이즈유 유튜브와 클럽하와이 블로그에 있는 영상·글만 넣을 수 있으니 빼 주세요.";
+    if (t) return "이 구분은 이제 받지 않습니다. 클럽하와이·이즈유 유튜브와 클럽하와이 블로그에 있는 영상·글만 넣을 수 있으니 빼 주세요.";
     return "구분을 골라 주세요.";
   }
   function chanOk(url) {
@@ -188,9 +188,9 @@
     o.p = fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://youtu.be/" + id)).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (j) {
-      if (!j) { o.state = "bad"; o.msg = "영상을 확인할 수 없어요. 클럽하와이·이즈유 유튜브에 공개된 영상인지 확인해 주세요."; }
+      if (!j) { o.state = "bad"; o.msg = "영상을 확인할 수 없습니다. 클럽하와이·이즈유 유튜브에 공개된 영상인지 확인해 주세요."; }
       else if (chanOk(j.author_url)) { o.state = "ok"; o.title = j.title; }
-      else { o.state = "bad"; o.msg = "클럽하와이·이즈유 유튜브 채널의 영상이 아니에요. (이 영상의 채널: " + j.author_name + ")"; }
+      else { o.state = "bad"; o.msg = "클럽하와이·이즈유 유튜브 채널의 영상이 아닙니다. (이 영상의 채널: " + j.author_name + ")"; }
     }, function () { o.state = "unknown"; });   // 인터넷 문제 등 — 막지 않고 제출 때 시트 스크립트가 다시 확인
     return o.p;
   }
@@ -219,7 +219,7 @@
         '<input data-l="url" type="url" placeholder="유튜브 영상 또는 블로그 글 하나의 주소" value="' + esc(l.url) + '">' +
         '<button type="button" class="x" data-ldel="' + i + '" aria-label="링크 빼기">×</button>' +
         '<p class="link-warn" hidden></p></div>';
-    }).join("") : '<p class="muted small">아직 등록된 링크가 없어요. 「+ 링크 추가」를 눌러 넣어 주세요.</p>';
+    }).join("") : '<p class="muted small">아직 등록된 링크가 없습니다. 「+ 링크 추가」를 눌러 넣어 주세요.</p>';
     refreshLinks();
   }
   // 입력 중에도 포커스를 잃지 않게 줄 아래 안내만 고침
@@ -277,20 +277,20 @@
       var area = areaOf(t.area), st = topicChanged(t);
       return '<div class="topic-card" data-ti="' + i + '">' +
         '<div class="tc-top"><b>설명회 ' + (i + 1) + "</b>" + (st === "new" ? '<span class="chg">새 설명회</span>' : st ? '<span class="chg">수정함</span>' : "") +
-          (area && area.page === "biz" ? '<span class="biz">비즈니스 교육 페이지에 올라가요</span>' : "") +
+          (area && area.page === "biz" ? '<span class="biz">비즈니스 교육 페이지에 올라갑니다</span>' : "") +
           '<button type="button" class="link small" data-tdel="' + i + '">이 설명회 빼기</button></div>' +
         '<div class="fields">' +
           '<label class="field wide"><span>영역 <em>필수</em></span><select data-t="area"><option value="">골라 주세요</option>' +
             areas.map(function (a) { return "<option" + (a.name === t.area ? " selected" : "") + ">" + esc(a.name) + "</option>"; }).join("") + "</select></label>" +
-          '<div class="field wide"><span>카테고리 <em>필수 · 여러 개 골라도 돼요 · 「주제로 찾기」에 쓰여요</em></span>' +
+          '<div class="field wide"><span>카테고리 <em>필수 · 여러 개 골라도 됩니다 · 「주제로 찾기」에 쓰입니다</em></span>' +
             (area ? '<div class="checks">' + checks('data-t="cats"', area.cats.concat([ETC]), t.cats, "checkbox") + "</div>" +
               '<input class="cat-etc" data-t="catEtc" maxlength="30" placeholder="어떤 카테고리인지 적어 주세요 (예: 신입 강사 온보딩)" value="' + esc(t.catEtc) + '"' + (t.cats.indexOf(ETC) >= 0 ? "" : " hidden") + ">"
-              : '<p class="muted small">영역을 먼저 골라 주시면 카테고리가 나와요.</p>') + "</div>" +
+              : '<p class="muted small">영역을 먼저 골라 주시면 카테고리가 나옵니다.</p>') + "</div>" +
           '<label class="field wide"><span>설명회 이름 <em>필수 · 대상·지역·전문 분야가 드러나게 · 30자 이내</em></span><input data-t="name" maxlength="32" placeholder="예) 경기지역 특성화고 고입설명회" value="' + esc(t.name) + '"></label>' +
-          '<label class="field wide"><span>한 줄 소개 <em>설명회 이름 아래로 보여요 · 50자 이내</em></span><input data-t="intro" maxlength="60" placeholder="예) 우리 아이 성향과 진로로 결정하는 고교 선택" value="' + esc(t.intro) + '"></label>' +
+          '<label class="field wide"><span>한 줄 소개 <em>설명회 이름 아래로 보입니다 · 50자 이내</em></span><input data-t="intro" maxlength="60" placeholder="예) 우리 아이 성향과 진로로 결정하는 고교 선택" value="' + esc(t.intro) + '"></label>' +
           '<label class="field wide"><span>핵심 내용 <em>한 줄에 하나씩 2~3줄 작성해 주세요.</em></span><textarea data-t="points" rows="3" placeholder="예) 특목·자사·일반고 장단점 비교">' + esc(t.points.join("\n")) + "</textarea></label>" +
-          '<div class="field wide"><span>대상 <em>필수 · 여러 개 골라도 돼요 · 원장님의 대상 필터에 쓰여요</em></span><div class="checks">' + checks('data-t="targets"', C.TOPIC_TARGETS || [], t.targets, "checkbox") + "</div></div>" +
-          '<div class="field wide"><span>적합 시기 <em>여러 개 골라도 돼요</em></span><div class="checks">' + checks('data-t="seasons"', C.SEASONS || [], t.seasons, "checkbox") + "</div></div>" +
+          '<div class="field wide"><span>대상 <em>필수 · 여러 개 골라도 됩니다 · 원장님의 대상 필터에 쓰입니다</em></span><div class="checks">' + checks('data-t="targets"', C.TOPIC_TARGETS || [], t.targets, "checkbox") + "</div></div>" +
+          '<div class="field wide"><span>적합 시기 <em>여러 개 골라도 됩니다</em></span><div class="checks">' + checks('data-t="seasons"', C.SEASONS || [], t.seasons, "checkbox") + "</div></div>" +
         "</div></div>";
     }).join("");
   }
@@ -321,8 +321,8 @@
   /* ---------- 사진 줄이기 (긴 변 기준) ---------- */
   function shrink(file, maxSide) {
     return new Promise(function (resolve, reject) {
-      if (!/^image\//.test(file.type)) { reject(new Error("사진 파일만 올릴 수 있어요.")); return; }
-      if (file.size > 15 * 1024 * 1024) { reject(new Error("15MB가 넘는 사진은 올릴 수 없어요. 조금 작은 사진으로 올려 주세요.")); return; }
+      if (!/^image\//.test(file.type)) { reject(new Error("사진 파일만 올릴 수 있습니다.")); return; }
+      if (file.size > 15 * 1024 * 1024) { reject(new Error("15MB가 넘는 사진은 올릴 수 없습니다. 조금 작은 사진으로 올려 주세요.")); return; }
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
         var s = Math.min(1, maxSide / Math.max(img.width, img.height));
@@ -336,7 +336,7 @@
         URL.revokeObjectURL(url);
         resolve({ data: cv.toDataURL("image/jpeg", 0.88), name: file.name.replace(/\.[^.]+$/, "") + ".jpg" });
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("사진을 읽지 못했어요. 다른 사진으로 다시 올려 주세요.")); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("사진을 읽지 못했습니다. 다른 사진으로 다시 올려 주세요.")); };
       img.src = url;
     });
   }
@@ -347,7 +347,7 @@
     each(document.querySelectorAll(".topic-card, #secPhoto, #secAgree"), function (el) { el.classList.remove("err"); });
     $("topicMsg").textContent = "";
     $("agreeMsg").textContent = "";
-    if (P.cur.slogan.trim().length >= SLOGAN_MAX) errs.push({ el: document.querySelector('[data-in="slogan"]'), msg: "슬로건을 " + SLOGAN_MAX + "자보다 짧게 줄여 주세요. (지금 " + P.cur.slogan.trim().length + "자예요)" });
+    if (P.cur.slogan.trim().length >= SLOGAN_MAX) errs.push({ el: document.querySelector('[data-in="slogan"]'), msg: "슬로건을 " + SLOGAN_MAX + "자보다 짧게 줄여 주세요. (지금 " + P.cur.slogan.trim().length + "자입니다)" });
     if (!hasPhoto()) { $("secPhoto").classList.add("err"); errs.push({ el: $("secPhoto"), msg: "프로필 사진을 올려 주세요." }); }
     P.cur.links.forEach(function (l, i) {
       var bad = l.url.trim() ? linkProblem(l) : "";
@@ -363,7 +363,7 @@
     });
     if (!agreedAll()) {
       $("secAgree").classList.add("err");
-      $("agreeMsg").textContent = "세 항목 모두 동의하셔야 제출할 수 있어요.";
+      $("agreeMsg").textContent = "세 항목 모두 동의하셔야 제출할 수 있습니다.";
       errs.push({ el: $("secAgree"), msg: "확인 및 동의 세 항목에 모두 체크해 주세요." });
     }
     if (errs.length) {
@@ -408,7 +408,7 @@
         chain = chain.then(function () {
           label("사진 올리는 중 " + (i + 1) + " / " + uploads.length);
           return post({ action: "profileUpload", phone: P.phone, kind: u.kind, name: u.f.name, data: u.f.data.split(",")[1] }).then(function (r) {
-            if (!r.ok) throw new Error(r.error || "사진을 올리지 못했어요. 잠시 후 다시 눌러 주세요.");
+            if (!r.ok) throw new Error(r.error || "사진을 올리지 못했습니다. 잠시 후 다시 눌러 주세요.");
             if (u.kind === "main") data.photo = r.url; else data.photos.push(r.url);
           });
         });
@@ -419,13 +419,13 @@
       return DEMO ? new Promise(function (r) { setTimeout(function () { r({ ok: true }); }, 500); })
         : post({ action: "profileSubmit", phone: P.phone, data: data });
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.error || "제출하지 못했어요. 잠시 후 다시 눌러 주세요.");
+      if (!r.ok) throw new Error(r.error || "제출하지 못했습니다. 잠시 후 다시 눌러 주세요.");
       clearDraft();
       $("editView").hidden = true;
       $("doneView").hidden = false;
       window.scrollTo(0, 0);
     }).catch(function (e) {
-      toast(e.message || "제출하지 못했어요. 잠시 후 다시 눌러 주세요.");
+      toast(e.message || "제출하지 못했습니다. 잠시 후 다시 눌러 주세요.");
     }).then(function () { P.sending = false; label(""); });
   }
 
@@ -447,7 +447,7 @@
         if (!r.ok) throw new Error(r.error);
         start(r);
       }).catch(function (err) {
-        msg.textContent = (err && err.message) || "확인하지 못했어요. 잠시 후 다시 시도해 주세요.";
+        msg.textContent = (err && err.message) || "확인하지 못했습니다. 잠시 후 다시 시도해 주세요.";
       }).then(function () { btn.disabled = false; btn.textContent = "들어가기"; });
     });
 
@@ -550,7 +550,7 @@
       var files = Array.prototype.slice.call(e.target.files);
       e.target.value = "";
       var room = MAX_PHOTOS - P.cur.photos.length - P.newPhotos.length;
-      if (files.length > room) toast("현장 사진은 " + MAX_PHOTOS + "장까지라 " + room + "장만 올렸어요.");
+      if (files.length > room) toast("현장 사진은 " + MAX_PHOTOS + "장까지라 " + room + "장만 올렸습니다.");
       Promise.all(files.slice(0, room).map(function (f) { return shrink(f, 1600); })).then(function (ps) {
         P.newPhotos = P.newPhotos.concat(ps);
         renderPhotos();
@@ -575,7 +575,7 @@
     if (st) top.querySelector("b").insertAdjacentHTML("afterend", '<span class="chg">' + (st === "new" ? "새 주제" : "수정함") + "</span>");
   }
   function confirmDel(t) {
-    return window.confirm("「" + (t.name || "이 주제") + "」를 빼시겠어요? 제출하시면 소개 페이지에서도 빠져요.");
+    return window.confirm("「" + (t.name || "이 주제") + "」를 빼시겠습니까? 제출하시면 소개 페이지에서도 빠집니다.");
   }
 
   $("demoBar").hidden = !DEMO;
