@@ -1095,3 +1095,16 @@ body { color: var(--ink); }
   .lp-about h2 { font-size: 16px; }
   .lp-about h2 br { display: none; }
 }
+
+/* 등록된 설명회 전체보기 */
+.all-open { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--blue); cursor: pointer; }
+.all-open:hover { text-decoration: underline; }
+.modal-box.wide { width: min(720px, calc(100vw - 32px)); }
+.all-cats { margin: 14px 0 6px; }
+.all-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.all-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; cursor: pointer; }
+.all-row:hover { background: var(--blue-08); }
+.all-txt { flex: 1; min-width: 0; }
+.all-txt b { display: block; font-size: 15px; font-weight: 800; }
+.all-txt span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-60); }
+.all-row i { font-style: normal; color: var(--ink-25); font-size: 20px; }

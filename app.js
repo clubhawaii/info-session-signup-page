@@ -292,6 +292,7 @@
       return '<button type="button" class="chip sm' + (on ? " on" : "") + '" data-kw="' + esc(k) + '"># ' + esc(k) + "</button>";
     }).join("");
     if ($("q").value !== S.q) $("q").value = S.q;
+    renderAllCount();
   }
 
   /* ---------- 랜딩 (히어로 바로가기 · 안내 창 · 메뉴 이동) ---------- */
@@ -375,6 +376,40 @@
     if (!html) return;
     $("infoModalBody").innerHTML = html;
     $("infoModal").showModal();
+  }
+
+  /* ---------- 등록된 설명회 전체보기 ---------- */
+  var ALL_CAT = "";
+  function allTopics() {
+    var out = [];
+    S.coaches.forEach(function (c) { c.topics.forEach(function (t) { out.push({ c: c, t: t }); }); });
+    return out;
+  }
+  function renderAllCount() {
+    var n = allTopics().length;
+    $("allCount").textContent = "등록된 설명회 전체보기" + (n ? " (" + n + "개)" : "");
+  }
+  function renderAll() {
+    var items = allTopics();
+    var cats = uniq([].concat.apply([], items.map(function (x) { return list(x.t.cats || x.t.cat); })));
+    if (ALL_CAT && cats.indexOf(ALL_CAT) < 0) ALL_CAT = "";
+    var shown = items.filter(function (x) { return !ALL_CAT || list(x.t.cats || x.t.cat).indexOf(ALL_CAT) >= 0; });
+    $("allBody").innerHTML = "<h3>등록된 설명회 전체보기</h3>" +
+      '<p class="sub">강연자 ' + uniq(items.map(function (x) { return x.c.name; })).length + "명 · 설명회 " + items.length + "개 · 설명회를 누르면 강연자 소개와 함께 볼 수 있어요.</p>" +
+      (cats.length > 1 ? '<div class="chips wrap-chips all-cats">' + [""].concat(cats).map(function (k) {
+        var on = k === ALL_CAT;
+        return '<button type="button" class="chip sm' + (on ? " on" : "") + '" data-allcat="' + esc(k) + '">' + esc(k || "전체") + "</button>";
+      }).join("") + "</div>" : "") +
+      (shown.length ? '<ul class="all-list">' + shown.map(function (x) {
+        var t = x.t, meta = [list(t.cats || t.cat).join(", "), list(t.targets).join(", ")].filter(Boolean).join(" · ");
+        return '<li><button type="button" class="all-row" data-allc="' + esc(x.c.name) + '">' + avatar(x.c, "sm") +
+          '<span class="all-txt"><b>' + esc(t.name) + "</b><span>" + esc(x.c.name) + (meta ? " · " + esc(meta) : "") + "</span></span><i>›</i></button></li>";
+      }).join("") + "</ul>" : '<p class="muted">' + (S.coaches.length ? "아직 등록된 설명회가 없어요." : "설명회를 불러오는 중이에요…") + "</p>");
+  }
+  function openAll() {
+    renderAll();
+    $("allModal").showModal();
+    $("allBody").scrollTop = 0;
   }
 
   function renderHero() {
@@ -1166,6 +1201,14 @@
       if (a && !(a.tagName === "INPUT" && !a.readOnly)) openPost(a.dataset.addr);
     });
 
+    // 등록된 설명회 전체보기
+    $("allBody").addEventListener("click", function (e) {
+      var k = e.target.closest("[data-allcat]");
+      if (k) { ALL_CAT = k.dataset.allcat; renderAll(); return; }
+      var r = e.target.closest("[data-allc]");
+      if (r) openDetail(findCoach(r.dataset.allc));
+    });
+
     // 공통
     initPhoto();
     document.addEventListener("click", function (e) {
@@ -1188,6 +1231,7 @@
       }
       var sc = e.target.closest("[data-scroll]");
       if (sc) { e.preventDefault(); jumpTo(sc.dataset.scroll); return; }
+      if (e.target.closest("[data-all]")) { openAll(); return; }
       var inf = e.target.closest("[data-info]");
       if (inf) { openInfo(inf.dataset.info); return; }
       if (e.target.closest("[data-top]")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -1270,6 +1314,8 @@
     load().then(function (d) {
       useData(d);
       renderHero();
+      renderAllCount();
+      if ($("allModal").open) renderAll();
       go(step);
     }).catch(function () {
       $("coachList").innerHTML = '<p class="empty">강연자 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';
