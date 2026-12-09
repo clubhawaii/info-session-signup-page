@@ -1108,3 +1108,153 @@ body { color: var(--ink); }
 .all-txt b { display: block; font-size: 15px; font-weight: 800; }
 .all-txt span { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-60); }
 .all-row i { font-style: normal; color: var(--ink-25); font-size: 20px; }
+
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-09 프리미엄 전문가 초청 — 초청 프로그램 카드 · 전문가 라인업 제목
+   ══════════════════════════════════════════════════════════════ */
+.lp-copy h1 { font-size: 34px; }
+.lp-eyebrow { letter-spacing: .06em; }
+.lp-sec-kicker { display: block; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--blue); }
+.lp-sec-h { margin: 10px 0 0; font-size: 30px; line-height: 1.35; font-weight: 800; letter-spacing: -.035em; color: var(--ink); }
+.lp-sec-p { margin: 12px 0 0; font-size: 16px; line-height: 1.7; color: var(--ink-60); }
+
+.lp-prog { max-width: 1120px; margin: 0 auto; padding: 40px 24px 72px; }
+.lp-prog-head { text-align: center; }
+.lp-prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+.prog { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 230px; padding: 30px 28px 26px; border: 0; border-radius: 22px; text-align: left; font: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.prog:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.prog-for { font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.prog strong { font-size: 21px; line-height: 1.4; font-weight: 800; letter-spacing: -.03em; }
+.prog-tags { font-size: 14px; line-height: 1.6; }
+.prog-go { margin-top: auto; font-size: 14px; font-weight: 700; }
+.prog-1 { background: var(--soft); color: var(--ink); }
+.prog-1 .prog-for, .prog-1 .prog-go { color: var(--blue); }
+.prog-1 .prog-tags { color: var(--ink-60); }
+.prog-2 { background: #0f1e3d; color: #fff; }
+.prog-2 .prog-for { color: #8fb0ff; }
+.prog-2 .prog-tags, .prog-2 .prog-go { color: rgba(255, 255, 255, .75); }
+.prog-3 { background: var(--blue); color: #fff; }
+.prog-3 .prog-for { color: rgba(255, 255, 255, .8); }
+.prog-3 .prog-tags, .prog-3 .prog-go { color: rgba(255, 255, 255, .85); }
+
+.lp-lineup { margin-bottom: 28px; }
+
+@media (max-width: 760px) {
+  .lp-copy h1 { font-size: 26px; }
+  .lp-sec-h { font-size: 24px; }
+  .lp-sec-p { font-size: 14px; }
+  .lp-sec-p br { display: none; }
+  .lp-prog { padding: 28px 16px 48px; }
+  .lp-prog-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 24px; }
+  .prog { min-height: 0; padding: 24px 22px; }
+  .prog strong { font-size: 19px; }
+  .prog-go { margin-top: 6px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-09 프로 테마 (사이트 디자인 참고3·4 — 모나·토스)
+   어두운 히어로 카드 · 짙은 파랑 검색 카드 · 가로형 바로가기 타일 · 덜 둥근 모서리
+   유아틱한 일러스트·파스텔 대신 남색·검정·파랑 세 가지 톤
+   ══════════════════════════════════════════════════════════════ */
+:root { --night: #0b1220; --navy-2: #12224a; --r: 12px; --r-sm: 8px; }
+
+/* 히어로 왼쪽 — 어두운 카드 + 빛 궤도 */
+.lp-in { padding-top: 28px; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+.lp-banner { min-height: 360px; padding: 52px 48px; border-radius: 18px;
+  background: radial-gradient(70% 90% at 78% 40%, rgba(60, 100, 230, .35) 0%, rgba(60, 100, 230, 0) 60%), linear-gradient(135deg, #0b1220 0%, #101c3a 60%, #0d1730 100%); }
+.lp-banner::after { display: none; }
+.lp-copy { max-width: 470px; }
+.lp-eyebrow { padding: 0; border-radius: 0; background: none; font-size: 12px; font-weight: 700; letter-spacing: .18em; color: #8fb0ff; }
+.lp-copy h1 { font-size: 36px; line-height: 1.35; font-weight: 700; letter-spacing: -.04em; color: #fff; }
+.lp-copy p { font-size: 15px; color: rgba(255, 255, 255, .66); }
+.btn-line { height: 40px; padding: 0 18px; border-radius: 999px; background: var(--blue); color: #fff; box-shadow: none; font-size: 13px; }
+.btn-line:hover { background: #3a5ce6; }
+.lp-visual { right: 0; bottom: 0; top: 0; width: 56%; display: flex; align-items: center; }
+.lp-visual svg { width: 100%; filter: none; }
+
+/* 히어로 오른쪽 — 짙은 파랑 카드 */
+.lp-card { padding: 30px 24px 22px; border: 0; border-radius: 18px; color: #fff;
+  background: radial-gradient(90% 60% at 50% 110%, rgba(80, 130, 255, .45) 0%, rgba(80, 130, 255, 0) 70%), linear-gradient(170deg, #12224a 0%, #1a3480 100%); box-shadow: none; }
+.lp-card-kicker { font-size: 12px; letter-spacing: .08em; color: #a9c0ff; }
+.lp-card-title { font-size: 21px; font-weight: 700; color: #fff; }
+.lp-card .hero-count { color: rgba(255, 255, 255, .7); }
+.lp-card .hero-count b { color: #fff; }
+.lp-search { background: #fff; border: 0; border-radius: 10px; }
+.lp-search:focus-within { box-shadow: 0 0 0 2px #8fb0ff; }
+.lp-card .btn.primary { border-radius: 10px; background: #fff; color: var(--night); font-weight: 700; }
+.lp-card .btn.primary:hover { background: #e9efff; }
+.lp-my { color: rgba(255, 255, 255, .55); }
+.lp-my b { color: #fff; }
+
+/* 바로가기 — 모나식 가로형 흰 타일 (아이콘 + 글자) */
+.lp-quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; padding: 16px 24px 64px; }
+.qk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qk { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 16px 18px; border-radius: 12px; box-shadow: none; font-size: 14px; font-weight: 600; }
+.qk:hover { transform: none; border-color: #cfd8e8; box-shadow: var(--shadow); }
+.qi { flex: none; width: 36px; height: 36px; padding: 6px; border-radius: 10px; background: #eef2fb; }
+.qi .f { fill: none; }
+.qi .s { stroke: var(--deep); stroke-width: 2; }
+
+/* 초청 프로그램 — 토스식 카드: 연회색 / 검정 / 파랑 */
+.lp-prog { padding: 72px 24px 88px; }
+.lp-sec-h { font-weight: 700; letter-spacing: -.04em; }
+.lp-sec-kicker { letter-spacing: .18em; font-size: 12px; }
+.prog { min-height: 260px; padding: 32px 28px 28px; border-radius: 18px; }
+.prog:hover { transform: translateY(-2px); }
+.prog strong { font-size: 20px; font-weight: 700; }
+.prog-1 { background: #f2f4f6; }
+.prog-2 { background: #111418; }
+.prog-2 .prog-for { color: #8fb0ff; }
+.prog-3 { background: var(--blue); }
+.prog-go { display: inline-flex; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+.prog-1 .prog-go { background: #fff; color: var(--ink); }
+.prog-2 .prog-go { background: rgba(255, 255, 255, .1); color: #fff; }
+.prog-3 .prog-go { background: rgba(255, 255, 255, .16); color: #fff; }
+
+/* 신청 화면 — 연회색 띠, 흰 카드는 테두리로 단정하게 */
+.band { background: #f5f6f8; }
+.band .panel, .band .card { border: 1px solid #e8ebf0; border-radius: 16px; box-shadow: none; }
+.lp-lineup { margin-bottom: 36px; }
+.lp-tab { font-weight: 700; }
+.coach { border-radius: 12px; }
+.coach.rec:hover { transform: none; box-shadow: var(--shadow); }
+.chip { font-weight: 500; }
+
+/* 자주 묻는 질문 */
+.lp-h { font-weight: 700; letter-spacing: -.04em; }
+.faq-list { border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.tile { border-radius: 14px; box-shadow: none; }
+.tile:hover { border-color: #cfd8e8; box-shadow: var(--shadow); }
+
+/* 소개 — 어두운 띠 */
+.lp-about-in { padding: 44px 48px; border-radius: 18px; text-align: left; color: #fff;
+  background: radial-gradient(60% 120% at 100% 0%, rgba(60, 100, 230, .35) 0%, rgba(60, 100, 230, 0) 60%), linear-gradient(120deg, #0b1220 0%, #12224a 100%); }
+.lp-about-kicker { color: #8fb0ff; letter-spacing: .14em; font-size: 12px; }
+.lp-about h2 { font-size: 22px; font-weight: 700; color: #fff; }
+.lp-about a { color: #fff; }
+.lp-about a .arr { background: #fff; color: var(--night); }
+
+/* 푸터 */
+.foot { background: #111418; }
+
+@media (max-width: 960px) {
+  .lp-in { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 16px; }
+  .lp-banner { min-height: 0; padding: 36px 24px 170px; }
+  .lp-visual { display: flex; top: auto; right: 0; bottom: 0; width: 100%; height: 180px; }
+  .lp-visual svg { height: 100%; }
+  .lp-quick { padding: 4px 16px 40px; gap: 8px; }
+  .qk { flex: none; width: auto; padding: 12px 14px; white-space: nowrap; }
+  .qi { width: 32px; height: 32px; padding: 5px; }
+  .lp-quick { display: flex; overflow-x: auto; }
+  .prog { min-height: 0; padding: 26px 22px; }
+  .prog-go { margin-top: 10px; }
+}
+@media (max-width: 640px) {
+  .lp-copy h1 { font-size: 25px; }
+  .lp-card { padding: 24px 18px 18px; }
+  .lp-prog { padding: 48px 16px 56px; }
+  .lp-about-in { padding: 28px 22px; }
+  .lp-about h2 { font-size: 17px; }
+}

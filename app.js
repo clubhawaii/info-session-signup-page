@@ -414,7 +414,7 @@
 
   function renderHero() {
     var n = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; }).length;   // 설명회를 등록한 강연자만
-    $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 연사 " + n + "명</b>" : "";
+    $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 전문가 " + n + "명</b>" : "";
   }
 
   function recCard(x, badge, Q) {
@@ -1229,6 +1229,8 @@
         jumpTo("results");
         return;
       }
+      var gp = e.target.closest("[data-goptype]");
+      if (gp) { setPtype(gp.dataset.goptype); jumpTo("find"); return; }
       var sc = e.target.closest("[data-scroll]");
       if (sc) { e.preventDefault(); jumpTo(sc.dataset.scroll); return; }
       if (e.target.closest("[data-all]")) { openAll(); return; }
