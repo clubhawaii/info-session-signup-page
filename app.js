@@ -96,7 +96,7 @@
   }
   function avatar(c, size) {
     var cls = "avatar" + (size ? " " + size : "");
-    var f = (C.PHOTO_FOCUS || {})[c.name];
+    var f = (C.PHOTO_FOCUS || {})[c.photo];
     if (c.photo && f) return '<div class="' + cls + ' focus"><img src="' + esc(c.photo) + '" alt="" style="width:' + (f.zoom || 1) * 100 + '%;transform:translate(-' + f.x + '%,-' + f.y + '%)"></div>';
     if (c.photo) return '<div class="' + cls + '"><img src="' + esc(c.photo) + '" alt=""></div>';
     return '<div class="' + cls + '">' + esc(c.name.replace(/^예시\s*강연자\s*/, "").charAt(0)) + "</div>";
@@ -124,7 +124,7 @@
       var biz = all.filter(function (t) { return areaPage(t.area) === "biz"; });
       var links = (c.links || []).filter(function (l) { return l && l.url; });
       var co = {
-        name: c.name, photo: c.photo || "", slogan: lines(c.slogan),
+        name: c.name, photo: (C.PHOTO_OVERRIDE || {})[c.name] || c.photo || "", slogan: lines(c.slogan),
         history: lines(c.title).concat(lines(c.history), lines(c.extra), lines(c.works)),   // 클럽하와이 직함은 경력 맨 위
         links: links, photos: list(c.photos),
         edu: edu, biz: biz, topics: edu,

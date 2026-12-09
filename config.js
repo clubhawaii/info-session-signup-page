@@ -98,8 +98,32 @@ window.APP_CONFIG = {
   // 강연자 개인정보 보유·이용 기간 (입력 페이지 「개인정보 수집·이용 동의」에 그대로 보임 — 회사 기준 확인 필요)
   COACH_RETENTION: "클럽하와이 강연자 활동 종료 시까지 (삭제를 요청하시면 지체 없이 파기)",
   MAX_PHOTOS: 5,
-  // 프로필 동그라미에서 얼굴이 치우쳐 보이는 사진만 따로 맞춤 (x·y = 사진 안 얼굴 위치 %, zoom = 확대 배율)
+  // 프로필 동그라미 맞춤 — 모든 사진을 박정환 소장님 사진과 같은 얼굴 크기·위치로 (2026-12-09)
+  // 사진 주소별: x·y = 동그라미 가운데에 올 사진 속 위치(%), zoom = 확대 배율. 목록에 없는 새 사진은 기본(가운데 채우기)
+  // 사진을 바꾸면 주소가 달라져 맞춤이 풀림 → 새 사진도 맞추려면 여기 한 줄 추가
   PHOTO_FOCUS: {
-    "노혜림": { x: 57, y: 31, zoom: 1.8 }
+    "photos/tony.jpg": { x: 50.7, y: 37.6, zoom: 1.23 },   // Tony
+    "https://lh3.googleusercontent.com/d/1zWpwccR2RBWw1qr0LXp-8NI6PW5lSG7W": { x: 50.2, y: 35.7, zoom: 1.32 },   // 강석
+    "https://lh3.googleusercontent.com/d/15sWPS4hrZLjhIrzhcEeZzHsCe-e30Tv0": { x: 50.0, y: 38.6, zoom: 1.0 },   // 권정안
+    "https://lh3.googleusercontent.com/d/1q5czyl7rT7UOdU1uV-ffIcHYUDgRkReX": { x: 50.0, y: 54.9, zoom: 1.0 },   // 김광운
+    "https://lh3.googleusercontent.com/d/1aHYGZ_7m13RSUsnY5JSt6C5-vwCFEWoH": { x: 51.0, y: 40.9, zoom: 1.27 },   // 김덕현
+    "https://lh3.googleusercontent.com/d/1z4iRMjjAZt9Fhns12fciEDlV-k2EgkzM": { x: 47.8, y: 41.5, zoom: 1.14 },   // 김민철
+    "https://lh3.googleusercontent.com/d/1LyNxDAFRTM7XbVsne5C7PHfgCa5mDFCg": { x: 56.2, y: 45.1, zoom: 1.29 },   // 노혜림
+    "https://lh3.googleusercontent.com/d/1IuGKdlfYLrEw6hCMSGya3gjGdkB6b6VD": { x: 50.0, y: 50.0, zoom: 1.0 },   // 박정환
+    "https://lh3.googleusercontent.com/d/1jxX-2VU_HxpSPRwyH_Jova1DVTGZgw88": { x: 52.7, y: 42.3, zoom: 1.19 },   // 박지훈
+    "https://lh3.googleusercontent.com/d/1QPTPqWIG4P1NvsEBCIIaRI9895SBgqNA": { x: 50.2, y: 36.2, zoom: 1.25 },   // 배용효
+    "https://lh3.googleusercontent.com/d/1P-Gm9fPAjFPzb9x5PdPHh4VCKGyCUGI2": { x: 51.6, y: 40.8, zoom: 1.39 },   // 송화림
+    "https://lh3.googleusercontent.com/d/1G8kzIIqpCqHiK7HrbSdAf5QhRrrHLiVL": { x: 50.0, y: 41.4, zoom: 1.0 },   // 이대희
+    "https://lh3.googleusercontent.com/d/1Ivb7KqDiZzavC6OwdjLpmiV0YZ27oCAZ": { x: 61.0, y: 25.7, zoom: 2.22 },   // 이성훈
+    "https://lh3.googleusercontent.com/d/1526X-H-wfHlFDJv1y3g1OQOry67MeO14": { x: 51.0, y: 44.2, zoom: 1.16 },   // 장문성
+    "https://lh3.googleusercontent.com/d/17RFAgbcp4qHeLYSwAx0G1TsCPFMWzI3t": { x: 52.1, y: 31.2, zoom: 2.2 },   // 조재헌
+    "https://lh3.googleusercontent.com/d/1hllKO2TJJOQ8Er6377zpVe4NE8Y9k5Vx": { x: 49.4, y: 37.7, zoom: 1.41 },   // 최세인
+    "https://lh3.googleusercontent.com/d/1rGhK-UD_Zu8Ts5WQdPpgxkH1A9KFM-ht": { x: 53.0, y: 39.0, zoom: 1.09 },   // 한승석
+    "https://lh3.googleusercontent.com/d/1q826BYvjsNzA56BM3jcdjpcf17TkvwwX": { x: 52.2, y: 59.1, zoom: 1.17 },   // 한주연
+    "https://lh3.googleusercontent.com/d/1Oahx59X00f22dLkb_XVWEDQGK3g5dz_6": { x: 45.5, y: 45.9, zoom: 1.1 },   // 허진오
+  },
+  // 시트 사진 대신 쓸 사진 (이름: 저장소 안 파일)
+  PHOTO_OVERRIDE: {
+    "Tony": "photos/tony.jpg"   // 임점섭.jpg를 줄인 것
   }
 };
