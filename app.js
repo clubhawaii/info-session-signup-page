@@ -1459,6 +1459,14 @@
       var inf = e.target.closest("[data-info]");
       if (inf) { openInfo(inf.dataset.info); return; }
       if (e.target.closest("[data-top]")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      // 왼쪽 위 로고 — 어느 단계에서든 메인(첫 화면)으로 (고른 설명회·입력한 내용은 그대로)
+      if (e.target.closest(".brand")) {
+        e.preventDefault();
+        each(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+        if (S.step !== 1) go(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       var o = e.target.closest("[data-open]");
       if (o) $(o.dataset.open + "Modal").showModal();
       if (e.target.closest("[data-gowhen]")) { e.target.closest("dialog").close(); go(3); return; }
