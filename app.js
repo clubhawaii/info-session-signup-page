@@ -406,7 +406,7 @@
     }).join("");
     $("ptypeDesc").textContent = ((C.PRODUCTS || []).filter(function (p) { return p.id === S.ptype; })[0] || {}).desc || "";
     renderQuick();
-    $("gradeTitle").innerHTML = (S.ptype === "biz" ? "교육 대상을 골라 주세요" : "설명회를 들을 학년") + " <em>선택 · 안 고르면 전체에서 찾습니다</em>";
+    $("gradeTitle").innerHTML = (S.ptype === "biz" ? "교육 대상을 골라 주세요" : "설명회를 들을 학년") + " <em>선택</em>";
     $("gradeChips").innerHTML = gradeList().map(function (g) {
       var on = S.grades.indexOf(g) >= 0;
       return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-grade="' + esc(g) + '">' + esc(g) + "</button>";
@@ -507,7 +507,7 @@
       box.innerHTML = items.map(function (e, i) {
         var t = esc(e.t), at = q ? e.t.toLowerCase().indexOf(q) : -1;
         if (at >= 0) t = esc(e.t.slice(0, at)) + "<b>" + esc(e.t.slice(at, at + q.length)) + "</b>" + esc(e.t.slice(at + q.length));
-        return '<li data-i="' + i + '"><span>' + t + "</span><em>" + e.kind + "</em></li>";
+        return '<li data-i="' + i + '"><span>' + t + "</span></li>";
       }).join("");
       box.hidden = false;
     }
@@ -582,7 +582,7 @@
   }
   function renderAllCount() {
     var n = allTopics().length;
-    $("allCount").textContent = "등록된 설명회 전체보기" + (n ? " (" + n + "개)" : "");
+    if ($("allCount")) $("allCount").textContent = "등록된 설명회 전체보기" + (n ? " (" + n + "개)" : "");
   }
   function renderAll() {
     var items = allTopics();
@@ -659,7 +659,7 @@
     $("coachList").innerHTML = REC.items.slice(from, from + PER).map(function (x, i) { return eduCard(x, REC.mode === "match" && from + i < top); }).join("") + pagerHtml(pages);
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
-    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다. (설명회를 눌러 강연자 소개에서 선택 · 금액은 담당자가 안내 · 진행일 3주 전까지)</p>';
+    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p>';
   }
 
   function togglePick(c) {
@@ -716,7 +716,7 @@
   function topicCard(c, t) {
     var meta = [list(t.targets).join(", "), list(t.seasons).join(", ")].filter(Boolean);
     var th = thumbOf(c, t);
-    return '<div class="tcard' + (topicOn(c, t.name) ? " on" : "") + (DETAIL_T === t.name ? " focus" : "") + '" data-tname="' + esc(t.name) + '">' + (th ? '<img class="tc-thumb" src="' + esc(th) + '" alt="" loading="lazy">' : "") + '<div class="tc-cat">' + esc([t.area, list(t.cats || t.cat).join(", ")].filter(Boolean).join(" · ")) + "</div>" +
+    return '<div class="tcard' + (topicOn(c, t.name) ? " on" : "") + (DETAIL_T === t.name ? " focus" : "") + '" data-tname="' + esc(t.name) + '">' + (th ? '<img class="tc-thumb" src="' + esc(th) + '" alt="" loading="lazy">' : "") + '<div class="tc-cat">' + esc(t.area || "") + "</div>" +
       '<div class="tc-name">' + esc(t.name) + "</div>" +
       (t.intro ? '<p class="tc-intro">' + esc(t.intro) + "</p>" : "") +
       (lines(t.points).length ? ul(lines(t.points)) : "") +
