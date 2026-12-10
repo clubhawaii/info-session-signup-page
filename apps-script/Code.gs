@@ -112,21 +112,26 @@ var TEMPLATES = {
     '■ 소장님: #{확정강연자}\n■ 설명회: #{확정설명회}\n■ 일정: #{확정일시}\n■ 장소: #{장소}\n\n' +
     '■ 결제 금액: #{결제금액}\n■ 결제 기한: #{결제기한}\n■ 결제 방법: #{결제방법}\n\n' +
     '■ 취소·환불: #{환불규정}\n\n궁금한 점은 담당자에게 편하게 연락 주세요.',
+  // 소장님 불가·응답 없음 → 본사가 먼저 확인·전화한 뒤 메뉴 「선택한 신청 원장님께 불가 안내 보내기」로 보냄
+  DIRECTOR_DECLINED:
+    '[클럽하와이] 설명회 소장님 일정 안내\n\n#{원장님} 원장님, 신청해 주신 설명회의 소장님 일정을 확인했습니다.\n\n' +
+    '■ 신청번호: #{신청번호}\n■ 희망 일정: #{일정}\n■ 신청 소장님: #{소장님목록}\n\n' +
+    '아쉽게도 #{소장님목록} 소장님은 이 일정에 출강이 어렵습니다.\n담당자가 연락드려 다른 일정이나 소장님을 안내드리겠습니다.',
   // ── 소장님 ──
   COACH_REQUEST:
     '[클럽하와이] 설명회 출강 요청\n\n#{소장님}님, 설명회 출강 요청이 들어왔습니다.\n\n' +
     '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n■ 장소: #{장소}\n■ 대상: #{대상} · 예상 인원 #{인원}\n■ 요청사항: #{요청사항}\n\n' +
     '※ 확정 전, 일정을 먼저 여쭤보는 요청입니다. 가능하다고 답해 주시면 담당자가 원장님과 일정을 조율한 뒤 확정합니다.\n\n' +
-    '아래 링크에서 「가능 / 불가」 중 하나를 골라 주세요.\n▶ #{링크}\n\n' +
+    '아래 링크에서 「가능 / 불가」 중 하나를 골라 주세요.\n' + '▶ ' + COACH_PAGE_URL + '?t=#{토큰}\n\n' +
     '※ #{응답기한}까지 응답해 주세요. (밤·주말 포함 ' + RESPONSE_HOURS + '시간) 기한 안에 응답이 없으면 「불가」로 처리됩니다.\n' +
-    '※ 한 번 보낸 응답은 바꿀 수 없어요. 바꾸셔야 하면 본사 담당자(' + HQ_CONTACT + ')에게 연락 주세요.',
+    '※ 한 번 보낸 응답은 바꿀 수 없습니다. 바꾸셔야 하면 본사 담당자(' + HQ_CONTACT + ')에게 연락 주세요.',
   COACH_REMIND:
     '[클럽하와이] 설명회 출강 요청 — 응답 마감이 다가왔습니다\n\n#{소장님}님, 아래 요청에 아직 응답하지 않으셨습니다.\n\n' +
-    '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n\n▶ #{링크}\n\n※ #{응답기한}까지 응답이 없으면 「불가」로 처리됩니다.',
+    '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n\n' + '▶ ' + COACH_PAGE_URL + '?t=#{토큰}\n\n※ #{응답기한}까지 응답이 없으면 「불가」로 처리됩니다.',
   COACH_CONFIRMED:
     '[클럽하와이] 설명회 출강 확정 안내\n\n#{소장님}님, 응답해 주셔서 감사합니다.\n아래 설명회가 소장님 출강으로 확정되었습니다.\n\n' +
     '■ 설명회: #{확정설명회}\n■ 일정: #{확정일시}\n■ 학원: #{학원명}\n■ 장소: #{장소}\n■ 대상: #{대상} · 예상 인원 #{인원}\n■ 요청사항: #{요청사항}\n\n' +
-    '준비에 필요한 내용은 담당자가 따로 연락드리겠습니다.\n좋은 설명회 부탁드립니다!',
+    '준비에 필요한 내용은 담당자가 따로 연락드리겠습니다.\n감사합니다.',
   COACH_RELEASED:
     '[클럽하와이] 설명회 출강 요청 결과 안내\n\n#{소장님}님, 바쁘신 중에도 시간을 내어 응답해 주셔서 정말 감사합니다.\n\n' +
     '#{학원명} 설명회(#{일정})는 원장님과 일정을 맞추는 과정에서 이번에는 다른 소장님과 진행하게 되었습니다.\n' +
@@ -243,7 +248,7 @@ function colLetter_(n) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('설명회')
     .addItem('선택한 신청 확정·결제 안내 보내기', 'menuConfirm')
-    .addItem('선택한 신청에 소장님 추가 요청', 'menuAddCoach')
+    .addItem('선택한 신청 원장님께 불가 안내 보내기', 'menuDecline')
     .addSeparator()
     .addItem('선택한 프로필 제출을 강연자 정보에 반영', 'menuApplyProfile')
     .addItem('확인 대기 프로필 모두 반영', 'menuApplyAllWaiting')
@@ -499,7 +504,7 @@ function refreshApp_(id) {
   v['결과'] = r.text;
   v['다음'] = r.any
     ? '가능한 소장님·원장님과 조율한 뒤, 시트에 확정 강연자·확정일·확정 시간·금액을 넣고 메뉴 「설명회 → 선택한 신청 확정·결제 안내 보내기」를 눌러 주세요.'
-    : '가능한 소장님이 없습니다. 원장님께 연락해 다른 날짜·소장님을 정한 뒤 메뉴 「설명회 → 선택한 신청에 소장님 추가 요청」을 써 주세요.';
+    : '가능한 소장님이 없습니다. 원장님께 전화로 다른 소장님·일정을 안내한 뒤, 메뉴 「설명회 → 선택한 신청 원장님께 불가 안내 보내기」를 눌러 주세요.';
   notifyHQ_('HQ_RESULT', v);
 }
 
@@ -593,6 +598,19 @@ function menuConfirm() {
 }
 
 /* ================= 담당자 메뉴: 소장님 추가 요청 ================= */
+
+/** 메뉴: 소장님이 불가·응답 없음인 신청 — 본사가 확인·전화한 뒤 원장님께 불가 안내 알림톡 */
+function menuDecline() {
+  var ui = SpreadsheetApp.getUi();
+  var sh = SpreadsheetApp.getActiveSheet(), row = sh.getActiveRange().getRow();
+  if (sh.getName() !== SH.APPS || row < 2) { ui.alert('「신청내역」에서 안내를 보낼 신청 줄을 먼저 눌러 주세요.'); return; }
+  var g = rowGetter_(sh.getRange(row, 1, 1, APP_HEADERS.length).getValues()[0]);
+  if (String(g('상태')) !== ST.NONE) { ui.alert('「' + ST.NONE + '」 상태인 신청에만 보낼 수 있습니다. (지금: ' + g('상태') + ')'); return; }
+  var v = vars_(g);
+  if (ui.alert('아래 내용으로 ' + v['원장님'] + ' 원장님께 보낼까요?\n\n' + fill_(TEMPLATES.DIRECTOR_DECLINED, v), ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  var sent = notify_('DIRECTOR_DECLINED', v['원장님'], v['연락처'], v);
+  ui.alert(sent ? '보냈습니다.' : '기록했습니다. (알림톡 설정 전이라 「알림기록」에 문구만 남겼습니다)');
+}
 
 function menuAddCoach() {
   var ui = SpreadsheetApp.getUi();
@@ -762,7 +780,7 @@ function vars_(g) {
     '신청번호': String(g('신청번호')), '원장님': String(g('원장님 성함')), '학원명': String(g('학원명')),
     '연락처': String(g('연락처')).replace(/^'/, ''), '회원': String(g('회원 여부')),
     '장소': String(g('진행 장소') || g('학원 주소')), '대상': String(g('설명회 대상')),
-    '인원': g('예상 참석 인원') ? g('예상 참석 인원') + '명' : '미정', '요청사항': String(g('요청사항') || '없음'),
+    '인원': g('예상 참석 인원') ? g('예상 참석 인원') + '명' : '미정', '요청사항': cut_(String(g('요청사항') || '없음'), 200),
     '일정': ds ? krDate_(parseDate_(ds)) + ' ' + krTime_(timeStr_(g('시작 시간'))) + ' 시작' + (g('강연 시간') ? ' · 강연 ' + g('강연 시간') : '') : '-',
     '소장님목록': String(g('신청 소장님')).split('\n').map(function (x) { return x.split(' — ')[0]; }).join(', '),
     '소장님설명회': String(g('신청 소장님')),
@@ -783,8 +801,12 @@ function coachVars_(v, coach, product, token) {
   o['소장님'] = coach;
   o['설명회'] = product || '요청사항으로 상의';
   o['링크'] = COACH_PAGE_URL + '?t=' + token;
+  o['토큰'] = token;
   return o;
 }
+
+/** 알림톡 1,000자 제한 — 긴 글은 잘라서 넣음 (전체는 소장님 응답 페이지에서 보임) */
+function cut_(t, n) { return t.length > n ? t.slice(0, n) + '…(전체는 링크에서 확인)' : t; }
 
 function payText_(g) {
   var fee = num_(g('금액'));
@@ -1068,7 +1090,6 @@ function profileSubmit_(d) {
   if (wait) sh.getRange(wait.row, 1, 1, row.length).setValues([row]);
   else sh.appendRow(row);
   SpreadsheetApp.getActive().getSheetByName(SH.COACH).getRange(hit.row, COACH_HEADERS.indexOf('최근 제출') + 1).setValue(new Date());
-  notifyHQ_('HQ_PROFILE', { '소장님': name, '바뀐항목': diff.keys.join(', ') || '없음' });
   return { ok: true };
 }
 
