@@ -507,7 +507,7 @@
       box.innerHTML = items.map(function (e, i) {
         var t = esc(e.t), at = q ? e.t.toLowerCase().indexOf(q) : -1;
         if (at >= 0) t = esc(e.t.slice(0, at)) + "<b>" + esc(e.t.slice(at, at + q.length)) + "</b>" + esc(e.t.slice(at + q.length));
-        return '<li data-i="' + i + '"><span>' + t + "</span></li>";
+        return '<li data-i="' + i + '"><span>' + t + "</span><em>" + e.kind + "</em></li>";
       }).join("");
       box.hidden = false;
     }
