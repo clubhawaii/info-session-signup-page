@@ -535,9 +535,29 @@
     renderFind();
     renderCoaches();
     renderSummary();
-    jumpTo(q ? "resultHead" : "find");
+    // 맨 위에서 검색하면 아래로 내려가지 않고 결과 창을 띄움 (강연자 이름이면 그 소장님 프로필)
     var c = exactCoach(q);
-    if (c) setTimeout(function () { openCoach(c); }, 450);
+    if (c) { openCoach(c, "lineup"); return; }
+    if (!q) { jumpTo("find"); return; }
+    openSearch();
+  }
+  // 검색 결과 창 — 카드를 누르면 상세, 「선택」하면 아래 「날짜·시간 선택 ›」으로 바로 다음 단계
+  function renderSearch() {
+    var R = recommendTopics(), n = R.items.length;
+    var picked = S.picked.length && S.product[S.picked[0]];
+    var head = R.mode === "match" ? "「" + esc(S.q) + "」 관련 설명회 <span>" + n + "개</span>"
+      : "「" + esc(S.q) + "」와 딱 맞는 설명회가 없어 전체 설명회를 보여 드립니다";
+    $("searchHead").innerHTML = head;
+    $("searchQ").value = S.q;
+    $("searchList").innerHTML = R.items.map(function (x, i) { return eduCard(x, R.mode === "match" && i < (C.TOP_BADGE || 3)); }).join("");
+    $("searchFoot").innerHTML = picked
+      ? '<span class="sf-pick">선택: <b>' + esc(S.product[S.picked[0]]) + "</b> · " + esc(S.picked[0]) + '</span><button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>'
+      : '<span class="sf-pick muted">설명회를 눌러 자세히 보거나 「선택」을 눌러 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
+  }
+  function openSearch() {
+    renderSearch();
+    if (!$("searchModal").open) $("searchModal").showModal();
+    $("searchBody").scrollTop = 0;
   }
   // 메뉴·버튼으로 섹션 이동 (다른 단계에 있으면 첫 단계로 돌아가서)
   function jumpTo(id) {
@@ -609,7 +629,7 @@
 
   function renderHero() {
     var n = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; }).length;   // 설명회를 등록한 강연자만
-    $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 전문가 " + n + "명</b>" : "";
+    $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 전문가</b>" : "";
   }
 
   // 전문가 라인업 — 설명회를 등록한 소장님을 이름 순으로 흘려 보냄 (같은 줄을 두 번 이어 붙여 끊김 없이)
@@ -758,6 +778,7 @@
   function refreshPicks(c) {
     renderCoaches();
     renderSummary();
+    if ($("searchModal").open) renderSearch();
     if ($("coachModal").open && $("detailCta")) {
       $("detailCta").innerHTML = detailCta(c);
       $("detailTopics").innerHTML = detailTopics(c);
@@ -1264,6 +1285,7 @@
     });
     // 연관검색어
     attachSuggest($("heroQ"), function (v) { searchFor(v); });
+    attachSuggest($("searchQ"), function (v) { searchFor(v); });
     attachSuggest($("q"), function (v) {
       S.q = v; renderFind(); renderCoaches(); renderSummary();
       var c = exactCoach(v);
@@ -1294,6 +1316,13 @@
       var card = e.target.closest("[data-c]");
       if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
     });
+    // 검색 결과 창 — 카드 누르면 상세(고르면 바로 날짜·시간으로), 창 안에서 다시 검색
+    $("searchList").addEventListener("click", function (e) {
+      if (e.target.closest("button")) return;   // 「선택」은 아래 공통 처리
+      var card = e.target.closest("[data-c]");
+      if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t, "lineup"); }
+    });
+    $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); searchFor($("searchQ").value.trim()); });
     $("coachList").addEventListener("keydown", function (e) {
       var card = e.target.closest("[data-c]");
       if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
@@ -1469,7 +1498,7 @@
       }
       var o = e.target.closest("[data-open]");
       if (o) $(o.dataset.open + "Modal").showModal();
-      if (e.target.closest("[data-gowhen]")) { e.target.closest("dialog").close(); go(3); return; }
+      if (e.target.closest("[data-gowhen]")) { each(document.querySelectorAll("dialog[open]"), function (dl) { dl.close(); }); go(3); return; }
       if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
       if (e.target.tagName === "DIALOG") e.target.close();   // 바깥 클릭으로 닫기
     });
@@ -1504,7 +1533,8 @@
     var d = null;
     try { d = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
     if (!d || !Array.isArray(d.picked)) return 1;
-    if ((C.PRODUCTS || []).some(function (p) { return p.id === d.ptype; })) S.ptype = d.ptype;
+    // 고르던 설명회가 있을 때만 상품(기업·기관)을 이어 감 — 아니면 늘 학부모·학생 설명회부터
+    if (d.picked.length && (C.PRODUCTS || []).some(function (p) { return p.id === d.ptype; })) S.ptype = d.ptype;
     S.grades = Array.isArray(d.grades) ? gradeList().filter(function (g) { return d.grades.indexOf(g) >= 0; }) : [];
     S.q = typeof d.q === "string" ? d.q : "";
     S.mode = d.mode || "";

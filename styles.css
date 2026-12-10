@@ -1342,3 +1342,18 @@ body { color: var(--ink); }
 .pager .pg-num.on { background: var(--ink); color: #fff; }
 .pager .pg-arrow { border-color: var(--line); font-size: 18px; color: var(--ink); }
 .pager .pg-arrow:disabled { opacity: .35; cursor: default; }
+
+/* 맨 위 검색 결과 창 */
+.modal-box.search-box { width: min(1000px, calc(100vw - 32px)); max-height: min(88vh, 900px); padding: 24px 28px 20px; }
+.search-box .close { top: 22px; right: 22px; }
+.search-box .sr-search { margin: 0 52px 16px 0; }
+.sr-head { font-size: 19px; font-weight: 800; color: var(--ink); margin: 0 0 14px; }
+.sr-head span { font-size: 14px; font-weight: 600; color: var(--ink-40); margin-left: 6px; }
+.search-box .modal-body { flex: 1; overflow-y: auto; min-height: 0; padding: 2px 4px 8px; margin: 0 -4px; }
+.sr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { .sr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .sr-list { grid-template-columns: minmax(0, 1fr); } .modal-box.search-box { padding: 18px 16px 14px; } }
+.sr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sr-foot .btn { flex: none; width: auto; min-width: 120px; padding: 0 22px; }
+.sf-pick { font-size: 14px; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pick.muted { color: var(--ink-40); }

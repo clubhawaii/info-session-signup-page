@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="대한민국 입시의 정점, 이제 우리 학원의 무대에서. 최정상 전문가를 우리 학원 설명회·특강·조직 교육에 초청하세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261210d">
+  <link rel="stylesheet" href="styles.css?v=20261210s2">
 </head>
 <body data-step="1">
   <div class="demo-bar" id="demoBar" hidden><span id="demoText">시험 모드 — 예시 데이터이며 신청은 저장되지 않습니다.</span></div>
@@ -443,6 +443,20 @@
   </dialog>
 
   <!-- 등록된 설명회 전체보기 — 내용은 app.js가 채움 -->
+  <!-- 맨 위 검색 결과 — app.js가 채움 -->
+  <dialog class="modal" id="searchModal" aria-label="검색 결과">
+    <div class="modal-box wide search-box">
+      <button type="button" class="close" data-close aria-label="닫기">×</button>
+      <form class="search sr-search" id="searchForm" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchQ" type="search" autocomplete="off" enterkeyhint="search" aria-label="다시 검색">
+      </form>
+      <h3 class="sr-head" id="searchHead"></h3>
+      <div class="modal-body" id="searchBody"><div class="coach-list sr-list" id="searchList"></div></div>
+      <div class="sr-foot" id="searchFoot"></div>
+    </div>
+  </dialog>
+
   <dialog class="modal" id="allModal">
     <div class="modal-box wide">
       <button type="button" class="close" data-close aria-label="닫기">×</button>
@@ -498,6 +512,6 @@
   <script src="sample-data.js?v=20261130f"></script>
   <script src="thumbs.js?v=20261210a"></script>
   <script src="local-data.js" onerror="this.remove()"></script>
-  <script src="app.js?v=20261210e"></script>
+  <script src="app.js?v=20261210s2"></script>
 </body>
 </html>
