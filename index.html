@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="대한민국 입시의 정점, 이제 우리 학원의 무대에서. 최정상 전문가를 우리 학원 설명회·특강·조직 교육에 초청하세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261210s2">
+  <link rel="stylesheet" href="styles.css?v=20261210s5">
 </head>
 <body data-step="1">
   <div class="demo-bar" id="demoBar" hidden><span id="demoText">시험 모드 — 예시 데이터이며 신청은 저장되지 않습니다.</span></div>
@@ -504,6 +504,12 @@
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
+  <!-- 날짜·시간 / 신청 정보에 다시 들어왔을 때 — 이전 입력을 불러왔다고 알리고 「다시 작성하기」 -->
+  <div class="rtoast" id="restoreToast" role="status">
+    <span>이전에 입력하던 내용을 그대로 불러왔습니다.</span>
+    <button type="button" class="rt-btn" data-rewrite>다시 작성하기</button>
+    <button type="button" class="rt-x" data-rtclose aria-label="닫기">×</button>
+  </div>
 
   <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
   <script src="config.js?v=20261210open"></script>
@@ -512,6 +518,6 @@
   <script src="sample-data.js?v=20261130f"></script>
   <script src="thumbs.js?v=20261210a"></script>
   <script src="local-data.js" onerror="this.remove()"></script>
-  <script src="app.js?v=20261210s4"></script>
+  <script src="app.js?v=20261210s5"></script>
 </body>
 </html>

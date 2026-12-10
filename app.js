@@ -1056,11 +1056,50 @@
     var n = S.picked[0], c = n && findCoach(n), t = c && topicOf(c, S.product[n]);
     if (t && ptypeOf(t) !== S.ptype) setPtype(ptypeOf(t));
   }
+  // 날짜·시간 / 신청 정보 단계에 다시 들어왔을 때 — 입력해 둔 내용은 그대로 두고 알려 줌 (지우고 싶으면 「다시 작성하기」)
+  var STEP4_CHECKS = ["venueSame", "agreePrivacy", "agreeThird", "agreeShoot", "agreePhoto", "agreePolicy"];
+  function stepHasInput(step) {
+    var form = $("form");
+    if (step === 3) return !!(S.date || S.time || $("request").value.trim());
+    if (step === 4) return KEEP.some(function (n) { return form.elements[n] && String(form.elements[n].value).trim(); }) ||
+      STEP4_CHECKS.some(function (n) { return form.elements[n] && form.elements[n].checked; });
+    return false;
+  }
+  var restoreTimer;
+  function hideRestore() { $("restoreToast").classList.remove("show"); clearTimeout(restoreTimer); }
+  function showRestore(step) {
+    var t = $("restoreToast");
+    t.dataset.step = step;
+    t.classList.add("show");
+    clearTimeout(restoreTimer);
+    restoreTimer = setTimeout(hideRestore, 7000);
+  }
+  function clearStep(step) {
+    var form = $("form");
+    if (step === 3) {
+      S.date = ""; S.time = "";
+      $("request").value = "";
+      renderWhen();
+    } else if (step === 4) {
+      KEEP.forEach(function (n) { if (form.elements[n]) form.elements[n].value = ""; });
+      STEP4_CHECKS.forEach(function (n) { if (form.elements[n]) form.elements[n].checked = false; });
+      $("venueBox").hidden = false;
+      each(form.querySelectorAll(".err"), function (f) { f.classList.remove("err"); var m = f.querySelector(".msg"); if (m) m.remove(); });
+      renderTargets();
+      renderMember();
+    }
+    renderSummary();
+    hideRestore();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast("입력한 내용을 지웠습니다. 다시 작성해 주세요.");
+  }
   function go(step) {
     if (step === 2) step = S.step >= 3 ? 1 : 3;
     if (step >= 3) syncPtype();
     if (step >= 3 && (!S.picked.length || !productsDone())) step = 1;
     else if (step >= 4 && !whenDone()) step = 3;
+    var back = (step === 3 || step === 4) && step > S.step && stepHasInput(step);   // 앞 단계에서 다시 들어옴
+    if (step !== S.step) hideRestore();
     S.step = step;
     document.body.dataset.step = step;
     ["step1", "step3", "step4", "done"].forEach(function (id) { $(id).hidden = id !== (step === 5 ? "done" : "step" + step); });
@@ -1081,6 +1120,7 @@
     }
     renderSummary();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (back) showRestore(step);
   }
 
   function next() {
@@ -1365,6 +1405,10 @@
       renderWhen();
     });
     $("request").addEventListener("input", function () { renderSummary(); });
+    $("restoreToast").addEventListener("click", function (e) {
+      if (e.target.closest("[data-rewrite]")) clearStep(+$("restoreToast").dataset.step);
+      else if (e.target.closest("[data-rtclose]")) hideRestore();
+    });
 
     // 4단계
     $("durSeg").addEventListener("click", function (e) {
