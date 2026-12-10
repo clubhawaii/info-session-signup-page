@@ -285,6 +285,9 @@
     if (!c.topics.length) ensurePtype((S.ptype === "biz" ? c.edu : c.biz)[0]);
     openDetail(c, "", from);
   }
+  // 학년 칩 보이는 이름 (시트에는 「초등 저」「초등 고」 그대로)
+  var GRADE_LABEL = { "초등 저": "초등 저학년", "초등 고": "초등 고학년" };
+  function gl(g) { return GRADE_LABEL[g] || g; }
   function topicOf(c, name) { return c.edu.concat(c.biz).filter(function (t) { return t.name === name; })[0]; }
   function topicGrades(c, t) {
     if (ptypeOf(t) === "biz") {
@@ -381,7 +384,7 @@
   // 대상 — 시트 「대상」 칸(학부모·학생 등) + 학년
   function targetLine(c, t) {
     var who = list(t.targets), g = ptypeOf(t) === "biz" ? [] : topicGrades(c, t);
-    var gtxt = g.length && g.length < GRADES.edu.length ? g.join("·") : "";
+    var gtxt = g.length && g.length < GRADES.edu.length ? g.map(gl).join("·") : "";
     var txt = [who.join(", "), gtxt].filter(Boolean).join(" · ");
     return txt ? '<div class="ec-target"><b>대상</b><span>' + esc(txt) + "</span></div>" : "";
   }
@@ -401,14 +404,15 @@
   function renderFind() {
     $("ptypeSeg").innerHTML = (C.PRODUCTS || []).map(function (p) {
       var on = p.id === S.ptype;
-      return '<button type="button" class="lp-tab' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" data-ptype="' + esc(p.id) + '">' + esc(p.name) + "</button>";
+      return '<button type="button" class="lp-tab' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" data-ptype="' + esc(p.id) + '">' +
+        '<i class="lt-radio" aria-hidden="true"></i><b>' + esc(p.name) + "</b><span>" + esc(p.desc || "") + "</span></button>";
     }).join("");
     $("ptypeDesc").textContent = ((C.PRODUCTS || []).filter(function (p) { return p.id === S.ptype; })[0] || {}).desc || "";
     renderQuick();
-    $("gradeTitle").innerHTML = (S.ptype === "biz" ? "교육 대상을 골라 주세요" : "설명회를 들을 학년") + " <em>선택</em>";
+    $("gradeTitle").innerHTML = "설명회 대상 <em>선택 사항</em>";
     $("gradeChips").innerHTML = gradeList().map(function (g) {
       var on = S.grades.indexOf(g) >= 0;
-      return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-grade="' + esc(g) + '">' + esc(g) + "</button>";
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-grade="' + esc(g) + '">' + esc(gl(g)) + "</button>";
     }).join("");
     $("kwChips").innerHTML = ((window.KEYWORD_CHIPS || {})[S.ptype] || []).map(function (k) {
       var on = norm(S.q) === norm(k);
@@ -659,13 +663,13 @@
   function renderCoaches() {
     var unit = S.ptype === "biz" ? "교육 대상" : "학년";
     REC = recommendTopics();
-    var gs = effGrades(), gtxt = gs.length ? gs.join(", ") + " " : "";
+    var gs = effGrades(), gtxt = gs.length ? gs.map(gl).join(", ") + " " : "";
     S.mode = REC.mode;
     var n = REC.items.length, head = "";
     if (!n) head = '<div class="rh"><h3>아직 ' + (gs.length ? "이 " + (S.ptype === "biz" ? "대상" : "학년") + " " : "") + '설명회가 없습니다</h3><span>원하시는 내용을 <a class="inline-link" data-contact href="' + esc(C.CONTACT_URL || "#") + '" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널</a>로 알려 주시면 맞는 설명회를 찾아 드리겠습니다.</span></div>';
     else if (REC.mode === "match") head = '<div class="rh"><h3>찾으시는 주제와 맞는 설명회</h3><span>' + n + "개</span></div>";
     else if (REC.mode === "coach") head = '<div class="rh"><h3>' + esc(REC.who.map(function (c) { return c.name; }).join(", ")) + " 소장님 " + esc(gtxt) + "설명회</h3><span>" + n + '개 · <button type="button" class="inline-link" data-profile="' + esc(REC.who[0].name) + '">프로필 보기 ›</button></span></div>';
-    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회") + "</h3></div>";
+    else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회 목록") + "</h3></div>";
     else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p></div>";
     $("resultHead").innerHTML = head;
     var top = C.TOP_BADGE || 3;
@@ -808,7 +812,7 @@
         (c.mainTitle ? '<div class="main-title">주력 설명회 · <b>' + esc(c.mainTitle) + "</b></div>" : "") +
         (grades.length ? '<div class="rec-grades">대상 ' + esc(grades.join(" · ")) + "</div>" : "") + "</div>" +
       // 탭은 바로가기 — 내용은 한 페이지에 이어서 보이고, 탭을 누르면 그 부분으로 이동
-      '<div class="tabs" role="tablist"><button type="button" class="on" data-tab="0">소개</button><button type="button" data-tab="1">설명회 ' + c.topics.length + '</button><button type="button" data-tab="2">강의 미리보기</button></div>' +
+      '<div class="tabs" role="tablist"><button type="button" class="on" data-tab="0">소개</button><button type="button" data-tab="1">설명회 ' + c.topics.length + '개</button><button type="button" data-tab="2">강의 미리보기</button></div>' +
       '<section class="tab-pane" data-pane="0"><h3 class="pane-title">소개</h3>' + intro + "</section>" +
       '<section class="tab-pane" data-pane="1"><h3 class="pane-title">설명회</h3>' + topics + "</section>" +
       '<section class="tab-pane" data-pane="2"><h3 class="pane-title">강의 미리보기</h3>' + media + "</section>" +
@@ -1017,11 +1021,12 @@
     var h = summaryHtml();
     $("sumPicks").innerHTML = h.picks;
     $("sumWhen").innerHTML = h.when;
+    $("sumWhen").hidden = S.step === 1;   // 첫 단계에서는 희망 일정 칸을 숨김 (다음 단계에서 고름)
     // 예상 금액은 신청 정보 단계에서 회원 여부를 고른 뒤에만 보임
     $("sumPriceBox").hidden = !(S.step === 4 && memberVal());
     renderTravel();
     $("sumPrice").textContent = priceText();
-    $("mSum").innerHTML = '<div class="sum-block">' + h.picks + '</div><div class="sum-block">' + h.when + "</div>";
+    $("mSum").innerHTML = '<div class="sum-block">' + h.picks + "</div>" + (S.step === 1 ? "" : '<div class="sum-block">' + h.when + "</div>");
 
     var st = stepState();
     // 4단계는 눌러 보면 빠진 항목을 빨갛게 알려 주도록, 막지 않고 흐리게만 둔다

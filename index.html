@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="대한민국 입시의 정점, 이제 우리 학원의 무대에서. 최정상 전문가를 우리 학원 설명회·특강·조직 교육에 초청하세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261210s5">
+  <link rel="stylesheet" href="styles.css?v=20261210s6">
 </head>
 <body data-step="1">
   <div class="demo-bar" id="demoBar" hidden><span id="demoText">시험 모드 — 예시 데이터이며 신청은 저장되지 않습니다.</span></div>
@@ -111,8 +111,9 @@
         <!-- 소장님 프로필이 이름 순으로 옆으로 흐름 (마우스를 올리면 멈춤 · 누르면 상세) -->
         <div class="roll" id="lineupRoll"></div>
       </div>
+      <p class="lp-tabs-q lp-only">어떤 설명회를 찾으세요?</p>
       <div class="lp-tabs lp-only" id="ptypeSeg" role="tablist" aria-label="설명회 종류"></div>
-      <p class="lp-tabs-desc lp-only" id="ptypeDesc"></p>
+      <p class="lp-tabs-desc" id="ptypeDesc" hidden></p>
 
       <ol class="steps" id="steps">
         <li data-step="1" role="button" tabindex="0"><b>1</b><span>설명회 찾기</span></li>
@@ -130,18 +131,16 @@
             <h3 class="find-h" id="gradeTitle">설명회를 들을 학년 <em>선택</em></h3>
             <div class="chips wrap-chips grade-chips" id="gradeChips"></div>
           </div>
-          <div class="find">
-            <h3 class="find-h">어떤 이야기를 전하고 싶으세요?</h3>
+          <div class="find" hidden>
             <div class="search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               <input id="q" type="search" placeholder="예) 우리 동네 중학생 학습 습관 잡기" autocomplete="off" enterkeyhint="search">
             </div>
-            <div class="chips wrap-chips kw-chips" id="kwChips"></div>
-            
           </div>
 
           <div class="results" id="results">
             <div class="result-head" id="resultHead"></div>
+            <div class="chips wrap-chips kw-chips" id="kwChips"></div>
             <div class="pair-hint" id="pairHint" hidden></div>
             <div class="coach-list" id="coachList"></div>
             <div class="no-match" id="noMatch" hidden></div>
@@ -518,6 +517,6 @@
   <script src="sample-data.js?v=20261130f"></script>
   <script src="thumbs.js?v=20261210a"></script>
   <script src="local-data.js" onerror="this.remove()"></script>
-  <script src="app.js?v=20261210s5"></script>
+  <script src="app.js?v=20261210s6"></script>
 </body>
 </html>

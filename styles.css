@@ -1366,3 +1366,19 @@ body { color: var(--ink); }
 .rt-btn:hover { background: #e8eefc; }
 .rt-x { flex: none; border: 0; background: none; color: rgba(255,255,255,.6); font-size: 20px; line-height: 1; padding: 2px 4px; cursor: pointer; }
 @media (max-width: 560px) { .rtoast { left: 16px; right: 16px; transform: translateY(20px); max-width: none; font-size: 13px; } .rtoast.show { transform: none; } .rtoast span { white-space: normal; flex: 1; } }
+
+/* 설명회 종류 고르기 — 두 개 중 하나를 고르는 큰 카드 */
+.lp-tabs-q { margin: 40px 0 12px; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.lp-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lp-tabs .lp-tab { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px 22px 20px 58px; border: 2px solid #e2e6ec; border-radius: 16px; background: #fff; text-align: left; cursor: pointer; font-size: inherit; color: var(--ink); transition: border-color .15s, background .15s, box-shadow .15s; }
+.lp-tabs .lp-tab::after { content: none; }
+.lp-tabs .lp-tab:hover { border-color: #b9c7e6; }
+.lp-tabs .lp-tab b { font-size: 21px; font-weight: 800; letter-spacing: -.03em; color: var(--ink-60); }
+.lp-tabs .lp-tab span { font-size: 14px; font-weight: 500; color: var(--ink-60); line-height: 1.45; }
+.lp-tabs .lp-tab .lt-radio { position: absolute; left: 22px; top: 23px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c5ccd6; background: #fff; }
+.lp-tabs .lp-tab.on { border-color: var(--blue); background: #f2f6ff; box-shadow: 0 6px 18px rgba(49, 100, 232, .12); }
+.lp-tabs .lp-tab.on b { color: var(--ink); }
+.lp-tabs .lp-tab.on .lt-radio { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 4px #fff; }
+@media (max-width: 560px) { .lp-tabs { grid-template-columns: minmax(0, 1fr); gap: 8px; } .lp-tabs .lp-tab { padding: 16px 16px 16px 50px; } .lp-tabs .lp-tab b { font-size: 18px; } .lp-tabs .lp-tab .lt-radio { left: 16px; top: 18px; } .lp-tabs-q { font-size: 18px; margin-top: 32px; } }
+/* 전체 설명회 목록 아래 해시태그 */
+.results .kw-chips { margin: -4px 0 18px; }
