@@ -128,6 +128,10 @@ var TEMPLATES = {
   COACH_REMIND:
     '[클럽하와이] 설명회 출강 요청 — 응답 마감이 다가왔습니다\n\n#{소장님}님, 아래 요청에 아직 응답하지 않으셨습니다.\n\n' +
     '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n\n' + '▶ ' + COACH_PAGE_URL + '?t=#{토큰}\n\n※ #{응답기한}까지 응답이 없으면 「불가」로 처리됩니다.',
+  COACH_EXPIRED:
+    '[클럽하와이] 설명회 출강 요청 응답 기한 마감 안내\n\n#{소장님}님, 아래 출강 요청의 응답 기한이 지나 요청이 마감되었습니다.\n\n' +
+    '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n■ 응답 기한: #{응답기한}\n\n' +
+    '기한 안에 응답이 없어 이번 요청은 「불가」로 처리되었습니다.\n출강이 가능하셨다면 본사 담당자(' + HQ_CONTACT + ')에게 연락 주세요.',
   COACH_CONFIRMED:
     '[클럽하와이] 설명회 출강 확정 안내\n\n#{소장님}님, 응답해 주셔서 감사합니다.\n아래 설명회가 소장님 출강으로 확정되었습니다.\n\n' +
     '■ 설명회: #{확정설명회}\n■ 일정: #{확정일시}\n■ 학원: #{학원명}\n■ 장소: #{장소}\n■ 대상: #{대상} · 예상 인원 #{인원}\n■ 요청사항: #{요청사항}\n\n' +
@@ -660,6 +664,9 @@ function checkDeadlines() {
         if (due < now) {
           setAns_(a, { '응답': ANS.NONE, '응답 일시': now });
           touched[String(a.get('신청번호'))] = true;
+          var app0 = findApp_(String(a.get('신청번호')));
+          if (app0) notify_('COACH_EXPIRED', String(a.get('소장님')), coachPhone_(String(a.get('소장님')).trim()),
+            coachVars_(vars_(app0.get), String(a.get('소장님')).trim(), String(a.get('설명회') || ''), String(a.get('응답 토큰'))));
         } else if (due - now < REMIND_HOURS * 3600 * 1000 && !a.get('독촉 알림')) {
           setAns_(a, { '독촉 알림': now });
           var app = findApp_(String(a.get('신청번호')));
