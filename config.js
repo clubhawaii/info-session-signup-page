@@ -3,7 +3,7 @@ window.APP_CONFIG = {
   // Google Apps Script 웹앱 주소 (README 3단계). 비워 두면 예시 데이터로 보여 주고, 신청은 저장되지 않습니다(시험 모드).
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyoK44w11pyb62hncmIlBYnHc0kPVTwujfFCy8hUd623u2XGL5r4Z4rDJIlyNwbXRS9/exec",
   // 원장님 신청 페이지를 실제로 열었는지. false면 신청 페이지만 시험 모드(예시 데이터, 저장 안 됨) — 소장님 입력·응답 페이지는 위 주소로 실제 저장
-  SIGNUP_OPEN: false,
+  SIGNUP_OPEN: true,
   // 시험 모드에서도 시트의 실제 강연자·설명회를 보여 줄지 (true = 실제 강연자로 미리보기, 신청은 여전히 저장 안 됨)
   PREVIEW_REAL_DATA: true,
 
