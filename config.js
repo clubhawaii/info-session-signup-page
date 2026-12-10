@@ -121,7 +121,7 @@ window.APP_CONFIG = {
     "https://lh3.googleusercontent.com/d/17RFAgbcp4qHeLYSwAx0G1TsCPFMWzI3t": { x: 52.1, y: 31.2, zoom: 2.2 },   // 조재헌
     "https://lh3.googleusercontent.com/d/1hllKO2TJJOQ8Er6377zpVe4NE8Y9k5Vx": { x: 49.4, y: 37.7, zoom: 1.41 },   // 최세인
     "https://lh3.googleusercontent.com/d/1rGhK-UD_Zu8Ts5WQdPpgxkH1A9KFM-ht": { x: 53.0, y: 39.0, zoom: 1.09 },   // 한승석
-    "https://lh3.googleusercontent.com/d/1q826BYvjsNzA56BM3jcdjpcf17TkvwwX": { x: 52.2, y: 59.1, zoom: 1.17 },   // 한주연
+    "https://lh3.googleusercontent.com/d/1NvHUA8BdHWM7bcV-Fsi-539wfn7nBpqP": { x: 52.6, y: 60.7, zoom: 1.34 },   // 한주연 (2026-12-09 제출 새 사진)
     "https://lh3.googleusercontent.com/d/1Oahx59X00f22dLkb_XVWEDQGK3g5dz_6": { x: 45.5, y: 45.9, zoom: 1.1 },   // 허진오
   },
   // 시트 사진 대신 쓸 사진 (이름: 저장소 안 파일)
