@@ -282,9 +282,9 @@
     toast("「" + (((C.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || {}).name || "") + "」로 변경했습니다" + (had ? " (고르신 설명회는 다시 골라 주세요)" : ""));
   }
   // 이름 검색으로 프로필 열기 — 지금 상품에 설명회가 없으면 설명회가 있는 상품으로 바꿔서
-  function openCoach(c) {
+  function openCoach(c, from) {
     if (!c.topics.length) ensurePtype((S.ptype === "biz" ? c.edu : c.biz)[0]);
-    openDetail(c);
+    openDetail(c, "", from);
   }
   function topicOf(c, name) { return c.edu.concat(c.biz).filter(function (t) { return t.name === name; })[0]; }
   function topicGrades(c, t) {
@@ -763,9 +763,11 @@
       $("detailTopics").innerHTML = detailTopics(c);
     }
   }
-  function openDetail(c, tname) {
+  var DETAIL_FROM = "";   // 「lineup」: 전문가 라인업에서 연 상세 — 설명회를 고르면 바로 날짜·시간으로
+  function openDetail(c, tname, from) {
     if (!c) return;
     DETAIL_T = tname || "";
+    DETAIL_FROM = from || "";
     var intro = c.history.length ? "<h4>경력</h4>" + ul(c.history) : "";
     if (!intro) intro = '<p class="muted">준비 중입니다.</p>';
     var topics = '<div id="detailTopics">' + detailTopics(c) + "</div>";
@@ -835,6 +837,8 @@
   }
   // 상세 창 아래 버튼 — 설명회 카드에서 열었으면 「선택」, 이미 골랐거나 그냥 열었으면 「확인」(닫기)
   function detailCta(c) {
+    if (DETAIL_FROM === "lineup" && S.picked.indexOf(c.name) >= 0 && S.product[c.name])
+      return '<button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>';
     if (DETAIL_T && !topicOn(c, DETAIL_T) && c.topics.some(function (t) { return t.name === DETAIL_T; }))
       return '<button type="button" class="btn primary" data-tc="' + esc(c.name) + '" data-tt="' + esc(DETAIL_T) + '" data-closeafter>선택</button>';
     return '<button type="button" class="btn primary" data-close>확인</button>';
@@ -1423,7 +1427,7 @@
     initPhoto();
     document.addEventListener("click", function (e) {
       var lu = e.target.closest("[data-lineup]");
-      if (lu) { openDetail(findCoach(lu.dataset.lineup)); return; }
+      if (lu) { var lc = findCoach(lu.dataset.lineup); if (lc) openCoach(lc, "lineup"); return; }
       var zm = e.target.closest("[data-zoom]");
       if (zm) { openPhoto(+zm.dataset.zoom); return; }
       var tc = e.target.closest("[data-tc]");
@@ -1457,6 +1461,7 @@
       if (e.target.closest("[data-top]")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       var o = e.target.closest("[data-open]");
       if (o) $(o.dataset.open + "Modal").showModal();
+      if (e.target.closest("[data-gowhen]")) { e.target.closest("dialog").close(); go(3); return; }
       if (e.target.closest("[data-close]")) e.target.closest("dialog").close();
       if (e.target.tagName === "DIALOG") e.target.close();   // 바깥 클릭으로 닫기
     });
