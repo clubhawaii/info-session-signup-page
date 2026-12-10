@@ -275,11 +275,10 @@
   function ensurePtype(t) {
     var id = ptypeOf(t);
     if (!t || id === S.ptype) return;
-    var q = S.q, had = S.picked.length;
-    setPtype(id);
+    var q = S.q;
+    setPtype(id);   // 고른 설명회는 그대로 둠 — 보기만 해도 지워지지 않게
     S.q = q;
     renderFind(); renderCoaches(); renderSummary();
-    toast("「" + (((C.PRODUCTS || []).filter(function (p) { return p.id === id; })[0] || {}).name || "") + "」로 변경했습니다" + (had ? " (고르신 설명회는 다시 골라 주세요)" : ""));
   }
   // 이름 검색으로 프로필 열기 — 지금 상품에 설명회가 없으면 설명회가 있는 상품으로 바꿔서
   function openCoach(c, from) {
@@ -714,8 +713,6 @@
     if (id === S.ptype) return;
     S.ptype = id;
     S.grades = [];
-    S.picked = [];
-    S.product = {};
     S.q = "";
     useTopics();
     $("form").elements.target.value = "";
@@ -858,7 +855,7 @@
   }
   // 상세 창 아래 버튼 — 설명회 카드에서 열었으면 「선택」, 이미 골랐거나 그냥 열었으면 「확인」(닫기)
   function detailCta(c) {
-    if (DETAIL_FROM === "lineup" && S.picked.indexOf(c.name) >= 0 && S.product[c.name])
+    if (DETAIL_FROM === "lineup" && S.picked.indexOf(c.name) >= 0 && S.product[c.name] && (!DETAIL_T || topicOn(c, DETAIL_T)))
       return '<button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>';
     if (DETAIL_T && !topicOn(c, DETAIL_T) && c.topics.some(function (t) { return t.name === DETAIL_T; }))
       return '<button type="button" class="btn primary" data-tc="' + esc(c.name) + '" data-tt="' + esc(DETAIL_T) + '" data-closeafter>선택</button>';
@@ -1055,8 +1052,13 @@
 
   /* ---------- 단계 이동 ---------- */
   // 단계 번호: 1 강연자 찾기 · 3 날짜·시간 · 4 신청 정보 · 5 완료 (예전 2단계 「설명회 고르기」는 1단계 담기에 합침)
+  function syncPtype() {
+    var n = S.picked[0], c = n && findCoach(n), t = c && topicOf(c, S.product[n]);
+    if (t && ptypeOf(t) !== S.ptype) setPtype(ptypeOf(t));
+  }
   function go(step) {
     if (step === 2) step = S.step >= 3 ? 1 : 3;
+    if (step >= 3) syncPtype();
     if (step >= 3 && (!S.picked.length || !productsDone())) step = 1;
     else if (step >= 4 && !whenDone()) step = 3;
     S.step = step;
@@ -1461,10 +1463,10 @@
       if (zm) { openPhoto(+zm.dataset.zoom); return; }
       var tc = e.target.closest("[data-tc]");
       if (tc) {
-        var pc = findCoach(tc.dataset.tc);
+        var pc = findCoach(tc.dataset.tc), dlg = tc.hasAttribute("data-closeafter") && tc.closest("dialog");
         if (pc) ensurePtype(topicOf(pc, tc.dataset.tt));
         pickTopic(pc, tc.dataset.tt);
-        if (tc.hasAttribute("data-closeafter") && tc.closest("dialog")) tc.closest("dialog").close();
+        if (dlg) dlg.close();
         return;
       }
       var pk = e.target.closest("[data-pick]");
