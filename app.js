@@ -394,8 +394,8 @@
       '<div class="ec-body"><div class="ec-title">' + esc(t.name) + "</div>" +
       '<div class="ec-coach">' + avatar(c, "xs") + "<span>" + esc(c.name) + "</span></div>" +
       targetLine(c, t) +
-      '<div class="ec-act">' + (on ? '<button type="button" class="pick-btn on" disabled>✓ 선택됨</button>'
-        : '<button type="button" class="pick-btn" data-tc="' + esc(c.name) + '" data-tt="' + esc(t.name) + '">선택</button>') + "</div>" +
+      // 목록에서는 바로 담지 않음 — 카드를 눌러 상세에서 고름 (고른 카드만 표시)
+      (on ? '<div class="ec-act"><span class="pick-btn on">✓ 선택됨</span></div>' : "") +
       "</div></div>";
   }
 
@@ -552,7 +552,7 @@
     $("searchList").innerHTML = R.items.map(function (x, i) { return eduCard(x, R.mode === "match" && i < (C.TOP_BADGE || 3)); }).join("");
     $("searchFoot").innerHTML = picked
       ? '<span class="sf-pick">선택: <b>' + esc(S.product[S.picked[0]]) + "</b> · " + esc(S.picked[0]) + '</span><button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>'
-      : '<span class="sf-pick muted">설명회를 눌러 자세히 보거나 「선택」을 눌러 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
+      : '<span class="sf-pick muted">설명회를 눌러 자세히 보고 골라 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
   }
   function openSearch() {
     renderSearch();
