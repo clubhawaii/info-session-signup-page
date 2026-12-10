@@ -1382,3 +1382,23 @@ body { color: var(--ink); }
 @media (max-width: 560px) { .lp-tabs { grid-template-columns: minmax(0, 1fr); gap: 8px; } .lp-tabs .lp-tab { padding: 16px 16px 16px 50px; } .lp-tabs .lp-tab b { font-size: 18px; } .lp-tabs .lp-tab .lt-radio { left: 16px; top: 18px; } .lp-tabs-q { font-size: 18px; margin-top: 32px; } }
 /* 전체 설명회 목록 아래 해시태그 */
 .results .kw-chips { margin: -4px 0 18px; }
+
+/* 라인업 ‹ › 직접 넘기기 (자동 흐름은 app.js) */
+.roll-wrap { position: relative; }
+.roll-track { animation: none !important; will-change: transform; }
+.roll { touch-action: pan-y; }
+.roll-arr { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -18px; border: 1px solid #e2e6ec; border-radius: 50%; background: #fff; color: var(--ink); font-size: 24px; line-height: 1; box-shadow: 0 4px 14px rgba(17, 24, 39, .12); cursor: pointer; display: flex; align-items: center; justify-content: center; padding-bottom: 3px; transition: background .15s, transform .15s; }
+.roll-arr:hover { background: #f2f6ff; transform: scale(1.06); }
+.roll-arr.prev { left: -34px; }
+.roll-arr.next { right: -34px; }
+@media (max-width: 1180px) { .roll-arr.prev { left: -6px; } .roll-arr.next { right: -6px; } }
+@media (hover: none) { .roll-arr { display: none; } }
+/* 현장 사진 — PC는 ‹ › 버튼, 휴대폰은 손가락으로 밀기 */
+.photos-wrap { position: relative; }
+.ph-arr { position: absolute; top: 50%; z-index: 2; width: 38px; height: 38px; margin-top: -14px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .95); color: var(--ink); font-size: 22px; line-height: 1; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); cursor: pointer; display: flex; align-items: center; justify-content: center; padding-bottom: 3px; }
+.ph-arr.prev { left: 8px; }
+.ph-arr.next { right: 8px; }
+@media (hover: hover) and (pointer: fine) { .photos-wrap .photos { overflow-x: hidden; } }
+@media (hover: none) { .ph-arr { display: none; } }
+/* 신청 내역: 희망 일정 밑줄과 이전·다음 버튼 사이 띄움 */
+.sum .nav-btns { margin-top: 16px; }

@@ -635,6 +635,52 @@
     $("heroCount").innerHTML = n ? "현장에서 검증된 <b>최정상 전문가</b>" : "";
   }
 
+  // 라인업 흐름 — 자동으로 흐르고, ‹ › 로 직접 넘기고, 휴대폰은 손가락으로 밀어 넘김
+  var ROLL = { pos: 0, half: 0, speed: 40, jump: 0, hover: false, drag: null, hold: 0, last: 0, moved: false };
+  var REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function rollTrack() { return document.querySelector("#lineupRoll .roll-track"); }
+  function rollTick(t) {
+    var tr = rollTrack(), dt = ROLL.last ? Math.min(50, t - ROLL.last) : 0;
+    ROLL.last = t;
+    if (tr) {
+      if (!ROLL.half || t % 1000 < 20) ROLL.half = tr.scrollWidth / 2;
+      if (ROLL.jump) { var d = Math.abs(ROLL.jump) < 1 ? ROLL.jump : ROLL.jump * 0.16; ROLL.pos += d; ROLL.jump -= d; }
+      else if (!ROLL.hover && !ROLL.drag && !REDUCE && t > ROLL.hold) ROLL.pos += ROLL.speed * dt / 1000;
+      if (ROLL.half) ROLL.pos = ((ROLL.pos % ROLL.half) + ROLL.half) % ROLL.half;
+      tr.style.transform = "translateX(" + (-ROLL.pos) + "px)";
+    }
+    requestAnimationFrame(rollTick);
+  }
+  function initRoll() {
+    var roll = $("lineupRoll"), wrap = roll.parentNode;
+    wrap.addEventListener("mouseenter", function () { ROLL.hover = true; });
+    wrap.addEventListener("mouseleave", function () { ROLL.hover = false; });
+    wrap.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-roll]");
+      if (!a) return;
+      var item = roll.querySelector(".roll-item"), step = item ? item.offsetWidth + 14 : 164;
+      ROLL.jump += +a.dataset.roll * step * 2;
+      ROLL.hold = performance.now() + 3000;
+    });
+    roll.addEventListener("touchstart", function (e) {
+      ROLL.drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, pos: ROLL.pos, dir: "" };
+      ROLL.jump = 0; ROLL.moved = false;
+    }, { passive: true });
+    roll.addEventListener("touchmove", function (e) {
+      var d = ROLL.drag;
+      if (!d) return;
+      var dx = e.touches[0].clientX - d.x, dy = e.touches[0].clientY - d.y;
+      if (!d.dir) d.dir = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (d.dir !== "x") return;
+      if (Math.abs(dx) > 6) ROLL.moved = true;
+      ROLL.pos = d.pos - dx;
+    }, { passive: true });
+    roll.addEventListener("touchend", function () { ROLL.drag = null; ROLL.hold = performance.now() + 2500; });
+    // 밀어 넘긴 손가락이 프로필을 여는 클릭으로 처리되지 않게
+    roll.addEventListener("click", function (e) { if (ROLL.moved) { e.stopPropagation(); e.preventDefault(); ROLL.moved = false; } }, true);
+    requestAnimationFrame(rollTick);
+  }
+
   // 전문가 라인업 — 설명회를 등록한 소장님을 이름 순으로 흘려 보냄 (같은 줄을 두 번 이어 붙여 끊김 없이)
   function renderLineup() {
     var cs = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; })
@@ -645,7 +691,9 @@
       return '<button type="button" class="roll-item" data-lineup="' + esc(c.name) + '">' + avatar(c, "lg") +
         '<b>' + esc(c.name) + "</b>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + "</button>";
     }).join("");
-    $("lineupRoll").innerHTML = '<div class="roll-track" style="animation-duration:' + Math.max(30, cs.length * 4) + 's">' + row +
+    ROLL.half = 0;
+    ROLL.speed = 164 / 4;   // 한 사람당 4초 정도
+    $("lineupRoll").innerHTML = '<div class="roll-track">' + row +
       '<span class="roll-dup" aria-hidden="true">' + row.replace(/data-lineup=/g, "tabindex=\"-1\" data-lineup=") + "</span></div>";
   }
 
@@ -802,7 +850,7 @@
       (others.length ? '<div class="link-list">' + others.map(function (l) {
         return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener"><span>' + esc(l.type || "링크") + "</span>" + esc(l.url.replace(/^https?:\/\/(www\.)?/i, "")) + "</a>";
       }).join("") + "</div>" : "") +
-      (c.photos.length ? '<div class="photos">' + c.photos.map(function (p, i) { return '<img src="' + esc(p) + '" alt="현장 사진 ' + (i + 1) + '" loading="lazy" data-zoom="' + (i + (c.photo ? 1 : 0)) + '" title="눌러서 크게 보기">'; }).join("") + "</div>" : "");
+      (c.photos.length ? '<div class="photos-wrap"><div class="photos">' + c.photos.map(function (p, i) { return '<img src="' + esc(p) + '" alt="현장 사진 ' + (i + 1) + '" loading="lazy" data-zoom="' + (i + (c.photo ? 1 : 0)) + '" title="눌러서 크게 보기">'; }).join("") + "</div>" + (c.photos.length > 1 ? '<button type="button" class="ph-arr prev" data-phmove="-1" aria-label="이전 사진">‹</button><button type="button" class="ph-arr next" data-phmove="1" aria-label="다음 사진">›</button>' : "") + "</div>" : "");
     if (!media) media = '<p class="muted">아직 등록된 강의 미리보기가 없습니다.</p>';
 
     var grades = S.ptype === "biz" ? c.bizTargets : c.grades;
@@ -1505,6 +1553,14 @@
 
     // 공통
     initPhoto();
+    initRoll();
+    // 현장 사진 ‹ › — 한 장씩 넘김
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-phmove]");
+      if (!b) return;
+      var box = b.parentNode.querySelector(".photos"), img = box && box.querySelector("img");
+      if (box) box.scrollBy({ left: +b.dataset.phmove * (img ? img.offsetWidth + 8 : box.clientWidth * 0.8), behavior: "smooth" });
+    });
     document.addEventListener("click", function (e) {
       var lu = e.target.closest("[data-lineup]");
       if (lu) { var lc = findCoach(lu.dataset.lineup); if (lc) openCoach(lc, "lineup"); return; }
