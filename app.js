@@ -324,10 +324,16 @@
     var n = norm(q);
     return n ? S.coaches.filter(function (c) { return norm(c.name) === n; })[0] : null;
   }
+  // 입시 키워드 검색인지 — 키워드 사전(학년·입시·고입·학생부·내신·과목·학교·진로·공부법 — 「시기」 분류는 경영 교육에도 쓰여 제외)에 걸리거나 「입시」류 낱말
+  function admissionQuery(q) {
+    if (!String(q || "").trim()) return false;
+    return interpret(q).hits.some(function (e) { return e.c !== "시기"; }) || /입시|대입|고입|수시|정시|수능|내신|학생부|진학/.test(q);
+  }
   function topicPool() {
     var gs = effGrades(), who = qCoaches(S.q);
-    var out = [];
+    var out = [], noAdm = !who.length && admissionQuery(S.q) ? (C.NO_ADMISSION_COACHES || []) : [];
     S.coaches.forEach(function (c) {
+      if (noAdm.indexOf(c.name) >= 0) return;   // 입시 상담가가 아닌 소장님은 입시 키워드 결과에서 뺌
       (S.q.trim() ? c.edu.concat(c.biz) : c.topics).forEach(function (t) {   // 검색할 때는 모든 설명회에서
         prepTopic(c, t);
         var g = topicGrades(c, t);
@@ -585,10 +591,10 @@
         "<li><b>설명회 진행</b></li></ol>",
       price: "<h3>가격 안내</h3><p class=\"sub\">설명회 1회 기준, 모두 VAT 별도입니다.</p><table class=\"policy info-price\"><tr><th>강연 시간</th><th>회원</th><th>비회원</th></tr>" +
         DURS.map(function (d) { return "<tr><th>" + esc(d.label) + "</th><td><b>" + man(d.member) + "만원</b></td><td>" + man(d.nonmember) + "만원</td></tr>"; }).join("") +
-        "</table><ul class=\"dots\"><li>회원은 클럽하와이 회원 기준이며, 담당자 연락 때 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 내용을 확인한 뒤 금액을 따로 안내드립니다.</li><li>강연자 이동 시간이 2시간 이상이면 <b>출장비 " + man(TRAVEL_FEE) + "만원</b>이 추가됩니다.</li></ul>",
+        "</table><ul class=\"dots\"><li>회원은 클럽하와이 회원 기준이며, 담당자 연락 때 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 내용을 확인한 뒤 금액을 따로 안내드립니다.</li></ul>",
       custom: "<h3>" + esc(custom.name || "맞춤 설명회") + "</h3><p class=\"sub\">" + esc(custom.desc || "") + "</p><ul class=\"dots\">" +
         "<li>원하시는 주제, 대상(학년·학교), 우리 지역·학원의 특징을 요청사항에 적어 주세요.</li>" +
-        "<li>" + esc(custom.note || "") + "</li><li>준비 기간이 필요해 진행일 3주 뒤 날짜부터 고를 수 있습니다.</li></ul>",
+        "<li>" + esc(custom.note || "") + "</li><li>준비 기간이 필요해 진행일 한 달 반(" + (CUSTOM_DAYS / 7) + "주) 뒤 날짜부터 고를 수 있습니다.</li></ul>",
       shoot: "<h3>촬영·게시 안내</h3>" + [].map.call(document.querySelectorAll("#step4 .rule-box"), function (b) { return '<div class="rule-box">' + b.innerHTML + "</div>"; }).join("")
     }[key];
     if (!html) return;
@@ -977,7 +983,7 @@
   }
 
   function pickDate(s) {
-    if (parse(s) < minDate()) { $("calMsg").textContent = hasCustom() ? "맞춤 설명회는 준비 기간이 필요해 진행일 최소 " + (CUSTOM_DAYS / 7) + "주 전까지만 신청할 수 있습니다." : "진행일 최소 2주 전까지만 신청할 수 있습니다."; return; }
+    if (parse(s) < minDate()) { $("calMsg").textContent = hasCustom() ? "맞춤 설명회는 준비 기간이 필요해 진행일 최소 한 달 반(" + (CUSTOM_DAYS / 7) + "주) 전까지만 신청할 수 있습니다." : "진행일 최소 한 달 반(6주) 전까지만 신청할 수 있습니다."; return; }
     S.date = s;
     var off = S.picked.filter(function (n) { return dayOff(n, s); });
     $("calMsg").textContent = off.length ? off.join(", ") + " 소장님은 이날 일정이 있습니다." : "";
@@ -1047,6 +1053,7 @@
     return (!f.venueSame.checked && f.vaddr1.value.trim()) || f.addr1.value.trim();
   }
   function travelInfo() {
+    if (!TRAVEL_FEE) return null;
     var T = window.TRAVEL, to = venueText();
     if (!T || !to) return null;
     var hit = null;
@@ -1057,7 +1064,7 @@
     return hit;
   }
   var TRAVEL_FEE = C.TRAVEL_FEE || 0;
-  function travelFee() { return travelInfo() ? TRAVEL_FEE : 0; }
+  function travelFee() { return 0; }   // 출장비 안내 뺌 (2026-12-11)
   function renderTravel() {
     var t = travelInfo();
     $("travelNote").hidden = !t;

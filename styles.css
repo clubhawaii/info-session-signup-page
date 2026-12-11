@@ -1402,3 +1402,7 @@ body { color: var(--ink); }
 @media (hover: none) { .ph-arr { display: none; } }
 /* 신청 내역: 희망 일정 밑줄과 이전·다음 버튼 사이 띄움 */
 .sum .nav-btns { margin-top: 16px; }
+
+/* 날짜·시간 — 인기 소장님 마감 안내 */
+.lead-notice { margin: 10px 0 6px; padding: 12px 16px; border-radius: 12px; background: #fff4e5; color: #8a4b00; font-size: 14px; line-height: 1.55; }
+.lead-notice b { color: #c25e00; }
