@@ -156,7 +156,7 @@
       date: plus(25),
       time: "19:00",
       duration: "90분 ~ 120분",
-      deadline: new Date(Date.now() + 20 * 3600 * 1000).toISOString(),
+      deadline: (function () { var d = new Date(Date.now() + 20 * 3600 * 1000); d.setMinutes(0, 0, 0); return d.toISOString(); })(),   // 기한은 정각
       answer: "응답 대기",
       others: [{ time: "14:00", state: "확정", clash: false }]
     }

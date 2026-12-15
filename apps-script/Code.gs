@@ -17,7 +17,8 @@
 var COACH_PAGE_URL = 'https://clubhawaii.github.io/info-session-signup-page/coach.html';
 // ▼ 원장님이 고르는 소장님 수 — 한 명만 (config.js의 MAX_PICKS와 같게)
 var MAX_PICKS = 1;
-// ▼ 소장님 응답 기한(시간, 밤·주말 포함) — 지나면 「응답 없음(불가)」. config.js의 RESPONSE_HOURS와 같게
+// ▼ 소장님 응답 기한(약 24시간) — 요청 시각의 「정각」부터 셉니다(8시 11분 → 다음 날 8시). 기한이 주말이면 월요일 같은 시각.
+//   지나면 「응답 없음(불가)」. config.js의 RESPONSE_HOURS와 같게
 var RESPONSE_HOURS = 24;
 // ▼ 마감 몇 시간 전에 아직 답이 없는 소장님께 독촉 알림톡을 한 번 보낼지
 var REMIND_HOURS = 6;
@@ -123,7 +124,7 @@ var TEMPLATES = {
     '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n■ 장소: #{장소}\n■ 대상: #{대상} · 예상 인원 #{인원}\n■ 요청사항: #{요청사항}\n\n' +
     '※ 확정 전, 일정을 먼저 여쭤보는 요청입니다. 가능하다고 답해 주시면 담당자가 원장님과 일정을 조율한 뒤 확정합니다.\n\n' +
     '아래 링크에서 「가능 / 불가」 중 하나를 골라 주세요.\n' + '▶ ' + COACH_PAGE_URL + '?t=#{토큰}\n\n' +
-    '※ #{응답기한}까지 응답해 주세요. (밤·주말 포함 ' + RESPONSE_HOURS + '시간) 기한 안에 응답이 없으면 「불가」로 처리됩니다.\n' +
+    '※ #{응답기한}까지 응답해 주세요. (약 ' + RESPONSE_HOURS + '시간, 주말에 걸리면 월요일까지) 기한 안에 응답이 없으면 「불가」로 처리됩니다.\n' +
     '※ 한 번 보낸 응답은 바꿀 수 없습니다. 바꾸셔야 하면 본사 담당자(' + HQ_CONTACT + ')에게 연락 주세요.\n\n※ 본 메시지는 클럽하와이 설명회 강연자로 등록하신 소장님께, 원장님이 소장님의 설명회를 신청하셨을 때 발송됩니다.',
   COACH_REMIND:
     '[클럽하와이] 설명회 출강 요청 — 응답 마감이 다가왔습니다\n\n#{소장님}님, 아래 요청에 아직 응답하지 않으셨습니다.\n\n' +
@@ -362,7 +363,7 @@ function apply_(d) {
   if (err) return { ok: false, error: err };
 
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(SH.APPS);
-  var now = new Date(), due = new Date(now.getTime() + RESPONSE_HOURS * 3600 * 1000);
+  var now = new Date(), due = respondDue_(now);
   var id = nextId_(sh, now);
   var picks = d.picks.map(function (p) { return { coach: String(p.coach).trim(), product: String(p.product || '').trim() }; });
   var row = new Array(APP_HEADERS.length).fill('');
@@ -626,7 +627,7 @@ function menuAddCoach() {
   if ([ST.CONFIRMED, ST.PAY, ST.PAID, ST.DONE, ST.CANCEL].indexOf(status) >= 0) { ui.alert('이미 「' + status + '」인 신청입니다.'); return; }
   var ds = dateStr_(g('희망일')), tm = timeStr_(g('시작 시간'));
   var res = ui.prompt('소장님 추가 요청 — ' + id, '지금까지: \n' + g('응답 현황') + '\n\n요청할 소장님 이름과 설명회를 「이름 / 설명회」로 입력하세요. (설명회는 비워도 됩니다)\n' +
-    '날짜·시간은 신청과 같습니다(' + ds + ' ' + tm + '). 다른 날짜·시간이면 먼저 「희망일」·「시작 시간」 칸을 고친 뒤 실행하세요.\n응답 기한은 지금부터 ' + RESPONSE_HOURS + '시간입니다.', ui.ButtonSet.OK_CANCEL);
+    '날짜·시간은 신청과 같습니다(' + ds + ' ' + tm + '). 다른 날짜·시간이면 먼저 「희망일」·「시작 시간」 칸을 고친 뒤 실행하세요.\n응답 기한은 ' + krDate_(respondDue_(new Date())) + ' ' + krTime_(Utilities.formatDate(respondDue_(new Date()), TZ, 'HH:mm')) + '입니다. (지금 시각의 정각부터 약 ' + RESPONSE_HOURS + '시간, 주말이면 월요일)', ui.ButtonSet.OK_CANCEL);
   if (res.getSelectedButton() !== ui.Button.OK) return;
   var parts = res.getResponseText().split('/'), coach = String(parts[0] || '').trim(), product = String(parts[1] || '').trim();
   if (!coach) { ui.alert('소장님 이름을 입력해 주세요.'); return; }
@@ -635,7 +636,7 @@ function menuAddCoach() {
   if (ansOf_(id).some(function (a) { return String(a.get('소장님')).trim() === coach && String(a.get('응답')) === ANS.WAIT; })) { ui.alert('이미 응답을 기다리는 소장님입니다.'); return; }
   if (clash_(coach, ds, tm, id)) { ui.alert(coach + ' 소장님은 그 시간 앞뒤 ' + OVERLAP_HOURS + '시간 안에 이미 확정된 일정이 있습니다.'); return; }
 
-  var now = new Date(), due = new Date(now.getTime() + RESPONSE_HOURS * 3600 * 1000), token = Utilities.getUuid().replace(/-/g, '');
+  var now = new Date(), due = respondDue_(now), token = Utilities.getUuid().replace(/-/g, '');
   var ash = sh.getParent().getSheetByName(SH.ANS), ar = ash.getLastRow() + 1;
   ash.getRange(ar, acol_('희망일'), 1, 2).setNumberFormat('@');
   ash.getRange(ar, 1, 1, ANS_HEADERS.length).setValues([[id, safe_(coach), safe_(product), ds, tm, String(g('학원명')), now, due, ANS.WAIT, '', '', '', token]]);
@@ -728,6 +729,16 @@ function onEditInstalled(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** 소장님 응답 기한 = 요청 시각의 정각(분·초 버림) + RESPONSE_HOURS. 주말에 걸리면 월요일 같은 시각으로 미룬다.
+ *  예) 화 8:11 → 수 8:00 / 금 14:30 → (토 14:00) → 월 14:00 / 토 10:05 → (일 10:00) → 월 10:00 */
+function respondDue_(from) {
+  var d = new Date(from.getTime());
+  d.setMinutes(0, 0, 0);
+  d = new Date(d.getTime() + RESPONSE_HOURS * 3600 * 1000);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d;
 }
 
 /** 결제 기한 = 지금 + PAY_HOURS. 주말에 걸리면 월요일 같은 시각으로 미룬다. */

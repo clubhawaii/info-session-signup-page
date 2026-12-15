@@ -96,7 +96,7 @@
       var others = r.others || [], clash = others.some(function (o) { return o.clash; });
       $("app").innerHTML =
         "<h1>" + esc(r.coach) + "님, 설명회 출강 요청이 왔습니다</h1>" +
-        '<div class="due"><b>' + esc(krDue(new Date(r.deadline))) + "까지</b> 응답해 주세요. (밤·주말 포함 " + HOURS + "시간)<br>기한 안에 응답이 없으면 <b>「불가」로 처리</b>됩니다.</div>" +
+        '<div class="due"><b>' + esc(krDue(new Date(r.deadline))) + "까지</b> 응답해 주세요. (약 " + HOURS + "시간, 주말에 걸리면 월요일까지)<br>기한 안에 응답이 없으면 <b>「불가」로 처리</b>됩니다.</div>" +
         '<div class="notyet" style="margin-top:14px"><b>일정을 먼저 여쭤보는 단계입니다.</b>가능하다고 답해 주시면 담당자가 원장님과 일정을 조율한 뒤 확정합니다.</div>' +
         '<div class="when"><small>희망 일정</small><b>' + esc(krDate(r.date)) + " " + esc(krTime(r.time)) + ' 시작' + (r.duration ? " · 강연 " + esc(r.duration) : "") + '</b><div class="prod">' + esc(r.product || "설명회 — 요청사항으로 상의") + "</div></div>" +
         // 같은 날 다른 일정 — 시작 시간 앞뒤로 겹치면 빨갛게 (판단은 소장님이)
@@ -107,7 +107,7 @@
         '<div class="opts" id="opts">' + Object.keys(CHOICES).map(function (k) {
           return '<button type="button" class="opt" data-c="' + k + '"><span><div class="d">' + CHOICES[k].d + '</div><div class="t">' + CHOICES[k].t + '</div></span><span class="radio"></span></button>';
         }).join("") + "</div>" +
-        '<div class="notyet" id="okNote" hidden><b>「가능」이 곧 확정은 아닙니다.</b>담당자가 원장님과 일정을 조율한 뒤 결과를 알림톡으로 알려 드리겠습니다.</div>' +
+        '<p class="once" style="margin-top:12px">확정되면 본사에서 직접 연락드립니다.</p>' +
         '<div class="memo" id="memo" hidden><label for="memoText" id="memoLabel"></label><textarea id="memoText"></textarea></div>' +
         '<p class="once">한 번 보낸 응답은 바꿀 수 없습니다. 바꾸셔야 하면 본사 담당자(<a href="tel:' + HQ.replace(/-/g, "") + '">' + HQ + '</a>)에게 연락해 주세요.</p>';
       $("cbar").hidden = false;
@@ -117,7 +117,6 @@
         choice = b.dataset.c;
         Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
         $("memo").hidden = choice === "ok";
-        $("okNote").hidden = choice !== "ok";
         $("memoLabel").textContent = "사정을 알려 주세요 (선택)";
         $("memoText").placeholder = "예) 그날 지방 일정이 있습니다";
         $("send").disabled = false;
@@ -136,7 +135,7 @@
         : fetch(C.APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
       req.then(function (res) {
         if (!res.ok) throw new Error(res.error || "");
-        var tail = "<br>응답이 모이면 원장님이 24시간 안에 확정하시고, 결과는 알림톡으로 알려 드립니다.";
+        var tail = "<br>확정되면 본사에서 직접 연락드립니다.";
         if (choice === "ok") result("ok", "가능으로 보냈습니다", esc(krDate(R.date) + " " + krTime(R.time)) + " 가능으로 전달했습니다. 감사합니다." + tail);
         else result("ok", "응답을 보냈습니다", "알려 주셔서 감사합니다. 다음 요청 때 다시 연락드리겠습니다.");
       }).catch(function (e) {
@@ -146,7 +145,7 @@
     });
 
     var DONE_MSG = {
-      "가능": "가능으로 전달되었습니다. 본사 담당자가 원장님과 조율한 뒤 알려 드립니다.",
+      "가능": "가능으로 전달되었습니다. 확정되면 본사에서 직접 연락드립니다.",
       "시간 조율 필요": "시간 조율 필요로 전달되었습니다. 본사 담당자가 원장님과 조율한 뒤 알려 드립니다.",
       "불가": "불가로 전달되었습니다.",
       "확정": "소장님 출강으로 확정되었습니다. 준비에 필요한 내용은 담당자가 연락드립니다.",
