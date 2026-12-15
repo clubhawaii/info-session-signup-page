@@ -96,7 +96,7 @@
       var others = r.others || [], clash = others.some(function (o) { return o.clash; });
       $("app").innerHTML =
         "<h1>" + esc(r.coach) + "님, 설명회 출강 요청이 왔습니다</h1>" +
-        '<div class="due"><b>' + esc(krDue(new Date(r.deadline))) + "까지</b> 응답해 주세요. (약 " + HOURS + "시간, 주말에 걸리면 월요일까지)<br>기한 안에 응답이 없으면 <b>「불가」로 처리</b>됩니다.</div>" +
+        '<div class="due"><b>' + esc(krDue(new Date(r.deadline))) + "까지</b> 응답해 주세요. (약 " + HOURS + "시간, 주말·공휴일에 걸리면 다음 평일까지)<br>기한 안에 응답이 없으면 <b>「불가」로 처리</b>됩니다.</div>" +
         '<div class="notyet" style="margin-top:14px"><b>일정을 먼저 여쭤보는 단계입니다.</b>가능하다고 답해 주시면 담당자가 원장님과 일정을 조율한 뒤 확정합니다.</div>' +
         '<div class="when"><small>희망 일정</small><b>' + esc(krDate(r.date)) + " " + esc(krTime(r.time)) + ' 시작' + (r.duration ? " · 강연 " + esc(r.duration) : "") + '</b><div class="prod">' + esc(r.product || "설명회 — 요청사항으로 상의") + "</div></div>" +
         // 같은 날 다른 일정 — 시작 시간 앞뒤로 겹치면 빨갛게 (판단은 소장님이)

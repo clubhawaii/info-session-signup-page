@@ -17,14 +17,17 @@
 var COACH_PAGE_URL = 'https://clubhawaii.github.io/info-session-signup-page/coach.html';
 // ▼ 원장님이 고르는 소장님 수 — 한 명만 (config.js의 MAX_PICKS와 같게)
 var MAX_PICKS = 1;
-// ▼ 소장님 응답 기한(약 24시간) — 요청 시각의 「정각」부터 셉니다(8시 11분 → 다음 날 8시). 기한이 주말이면 월요일 같은 시각.
+// ▼ 소장님 응답 기한(약 24시간) — 요청 시각의 「정각」부터 셉니다(8시 11분 → 다음 날 8시). 기한이 주말·공휴일(「설정」 탭 「휴무일」)이면 다음 평일 같은 시각.
 //   지나면 「응답 없음(불가)」. config.js의 RESPONSE_HOURS와 같게
 var RESPONSE_HOURS = 24;
-// ▼ 마감 몇 시간 전에 아직 답이 없는 소장님께 독촉 알림톡을 한 번 보낼지
+// ▼ 마감 몇 시간 전에 아직 답이 없는 소장님께 독촉 알림톡을 한 번 보낼지 (같은 때 본사에도 「전화 확인 필요」 알림)
 var REMIND_HOURS = 6;
+// ▼ 독촉을 보내지 않는 밤 시간 — QUIET_FROM시부터 다음 날 QUIET_TO시 전까지는 미뤘다가 QUIET_TO시에 보냄
+//   (그때는 이미 마감이 지나 있으면 밤이 되기 전 저녁에 미리 보냄)
+var QUIET_FROM = 22, QUIET_TO = 7;
 // ▼ 같은 날 일정 겹침 기준(시간) — config.js의 OVERLAP_HOURS와 같게
 var OVERLAP_HOURS = 3;
-// ▼ 결제 기한: 확정·결제 안내를 보낸 때부터 (시간). 기한이 주말에 걸리면 월요일 같은 시각으로 미룸
+// ▼ 결제 기한: 확정·결제 안내를 보낸 때부터 (시간). 기한이 주말·공휴일에 걸리면 다음 평일 같은 시각으로 미룸
 var PAY_HOURS = 24;
 // ▼ 진행일까지 최소 남아야 하는 날 수 (config.js의 MIN_DAYS와 같게)
 var MIN_DAYS = 42;   // 한 달 반(6주) — 2026-12-11
@@ -84,7 +87,9 @@ var HQ_HEADERS = ['이름', '휴대폰', '메일', '메모'];
 // 설정 — 항목 이름은 바꾸지 말고 「값」만 고칩니다
 var CONF_HEADERS = ['항목', '값', '설명'];
 var CONF_ROWS = [
-  ['결제 방법', '', '확정·결제 안내 알림톡에 들어갑니다. 예) 계좌이체 ○○은행 000-0000-0000 (예금주 ○○○). 비워 두면 「담당자가 따로 안내드립니다」로 나갑니다.']
+  ['결제 방법', '', '확정·결제 안내 알림톡에 들어갑니다. 예) 계좌이체 ○○은행 000-0000-0000 (예금주 ○○○). 비워 두면 「담당자가 따로 안내드립니다」로 나갑니다.'],
+  ['휴무일', '2026-12-25, 2027-01-01, 2027-02-08, 2027-02-09, 2027-03-01, 2027-05-03, 2027-05-05, 2027-05-13, 2027-07-19, 2027-08-16, 2027-09-14, 2027-09-15, 2027-09-16, 2027-10-04, 2027-10-11, 2027-12-27',
+   '평일 중 쉬는 날(공휴일·대체공휴일·임시공휴일·회사 휴무). 쉼표로 구분, 예) 2027-01-01. 소장님 응답 기한·결제 기한이 이 날이면 다음 평일로 미룹니다. 매년 12월에 다음 해 공휴일을 추가해 주세요.']
 ];
 var LOG_HEADERS = ['일시', '종류', '받는 사람', '번호', '결과', '내용'];
 // 소장님이 넣을 수 있는 링크 — 클럽하와이·이즈유 유튜브, 클럽하와이 블로그에 있는 본인 영상·글만 (config.js와 같게). 기준 밖 링크는 저장·노출하지 않음
@@ -106,7 +111,7 @@ var TEMPLATES = {
   DIRECTOR_RECEIVED:
     '[클럽하와이] 설명회 신청이 접수되었습니다\n\n#{원장님} 원장님, 신청해 주셔서 감사합니다.\n\n' +
     '■ 신청번호: #{신청번호}\n■ 희망 일정: #{일정}\n■ 신청 소장님: #{소장님목록}\n\n' +
-    '고르신 소장님께 일정이 되는지 먼저 확인하고 있습니다.\n소장님과 조율한 뒤 담당자가 평일(월~금)에 연락드리겠습니다.\n주말에 신청하신 경우 다음 평일에 순서대로 연락드립니다.\n\n' +
+    '고르신 소장님께 일정이 되는지 먼저 확인하고 있습니다.\n소장님과 조율한 뒤 담당자가 평일(월~금)에 연락드리겠습니다.\n주말·공휴일에 신청하신 경우 다음 평일에 순서대로 연락드립니다.\n\n' +
     '요청사항도 담당자가 확인한 뒤 함께 안내드립니다.',
   DIRECTOR_CONFIRMED:
     '[클럽하와이] 설명회 일정 확정 및 결제 안내\n\n#{원장님} 원장님, 설명회 일정이 확정되었습니다.\n\n' +
@@ -124,7 +129,7 @@ var TEMPLATES = {
     '■ 설명회: #{설명회}\n■ 일정: #{일정}\n■ 학원: #{학원명}\n■ 장소: #{장소}\n■ 대상: #{대상} · 예상 인원 #{인원}\n■ 요청사항: #{요청사항}\n\n' +
     '※ 확정 전, 일정을 먼저 여쭤보는 요청입니다. 확정되면 본사에서 직접 연락드립니다.\n\n' +
     '아래 링크에서 「가능 / 불가」 중 하나를 골라 주세요.\n' + '▶ ' + COACH_PAGE_URL + '?t=#{토큰}\n\n' +
-    '※ #{응답기한}까지 응답해 주세요. (약 ' + RESPONSE_HOURS + '시간, 주말에 걸리면 월요일까지) 기한 안에 응답이 없으면 「불가」로 처리됩니다.\n' +
+    '※ #{응답기한}까지 응답해 주세요. (약 ' + RESPONSE_HOURS + '시간, 주말·공휴일에 걸리면 다음 평일까지) 기한 안에 응답이 없으면 「불가」로 처리됩니다.\n' +
     '※ 한 번 보낸 응답은 바꿀 수 없습니다. 바꾸셔야 하면 본사 담당자(' + HQ_CONTACT + ')에게 연락 주세요.\n\n※ 본 메시지는 클럽하와이 설명회 강연자로 등록하신 소장님께, 원장님이 소장님의 설명회를 신청하셨을 때 발송됩니다.',
   COACH_REMIND:
     '[클럽하와이] 설명회 출강 요청 — 응답 마감이 다가왔습니다\n\n#{소장님}님, 아래 요청에 아직 응답하지 않으셨습니다.\n\n' +
@@ -159,6 +164,11 @@ var TEMPLATES = {
   HQ_PROFILE:
     '[강연자 정보] #{소장님} 소장님이 정보를 제출했습니다\n\n바뀐 항목: #{바뀐항목}\n\n' +
     '시트 「프로필 제출」에서 내용을 확인한 뒤, 그 줄을 고르고 메뉴 「설명회 → 선택한 프로필 제출을 강연자 정보에 반영」을 눌러 주세요.',
+  // 소장님 독촉과 같은 때 — 실장님이 소장님께 전화로 응답을 부탁드림
+  HQ_COACH_LATE:
+    '[설명회] 소장님 미응답 — 전화 확인 필요 #{신청번호}\n\n#{소장님} 소장님이 아직 출강 요청에 응답하지 않으셨습니다.\n\n' +
+    '■ 응답 기한: #{응답기한}\n■ 소장님 연락처: #{소장님연락처}\n■ 학원: #{학원명} (#{원장님} 원장님)\n■ 일정: #{일정}\n■ 설명회: #{설명회}\n\n' +
+    '소장님께 전화로 응답을 부탁드려 주세요. 기한이 지나면 「응답 없음(불가)」로 처리됩니다.',
   HQ_PAY_OVERDUE:
     '[설명회] 결제 기한 지남 #{신청번호}\n\n#{학원명} (#{원장님} 원장님 · #{연락처})\n확정: #{확정강연자} · #{확정일시}\n결제 기한: #{결제기한}\n\n' +
     '원장님께 확인 후 결제 또는 취소 처리해 주세요. 취소하면 강연자 날짜가 다시 열립니다.'
@@ -627,7 +637,7 @@ function menuAddCoach() {
   if ([ST.CONFIRMED, ST.PAY, ST.PAID, ST.DONE, ST.CANCEL].indexOf(status) >= 0) { ui.alert('이미 「' + status + '」인 신청입니다.'); return; }
   var ds = dateStr_(g('희망일')), tm = timeStr_(g('시작 시간'));
   var res = ui.prompt('소장님 추가 요청 — ' + id, '지금까지: \n' + g('응답 현황') + '\n\n요청할 소장님 이름과 설명회를 「이름 / 설명회」로 입력하세요. (설명회는 비워도 됩니다)\n' +
-    '날짜·시간은 신청과 같습니다(' + ds + ' ' + tm + '). 다른 날짜·시간이면 먼저 「희망일」·「시작 시간」 칸을 고친 뒤 실행하세요.\n응답 기한은 ' + krDate_(respondDue_(new Date())) + ' ' + krTime_(Utilities.formatDate(respondDue_(new Date()), TZ, 'HH:mm')) + '입니다. (지금 시각의 정각부터 약 ' + RESPONSE_HOURS + '시간, 주말이면 월요일)', ui.ButtonSet.OK_CANCEL);
+    '날짜·시간은 신청과 같습니다(' + ds + ' ' + tm + '). 다른 날짜·시간이면 먼저 「희망일」·「시작 시간」 칸을 고친 뒤 실행하세요.\n응답 기한은 ' + krDate_(respondDue_(new Date())) + ' ' + krTime_(Utilities.formatDate(respondDue_(new Date()), TZ, 'HH:mm')) + '입니다. (지금 시각의 정각부터 약 ' + RESPONSE_HOURS + '시간, 주말·공휴일이면 다음 평일)', ui.ButtonSet.OK_CANCEL);
   if (res.getSelectedButton() !== ui.Button.OK) return;
   var parts = res.getResponseText().split('/'), coach = String(parts[0] || '').trim(), product = String(parts[1] || '').trim();
   if (!coach) { ui.alert('소장님 이름을 입력해 주세요.'); return; }
@@ -668,11 +678,17 @@ function checkDeadlines() {
           var app0 = findApp_(String(a.get('신청번호')));
           if (app0) notify_('COACH_EXPIRED', String(a.get('소장님')), coachPhone_(String(a.get('소장님')).trim()),
             coachVars_(vars_(app0.get), String(a.get('소장님')).trim(), String(a.get('설명회') || ''), String(a.get('응답 토큰'))));
-        } else if (due - now < REMIND_HOURS * 3600 * 1000 && !a.get('독촉 알림')) {
+        } else if (now >= remindAt_(due) && !a.get('독촉 알림')) {
           setAns_(a, { '독촉 알림': now });
           var app = findApp_(String(a.get('신청번호')));
-          if (app) notify_('COACH_REMIND', String(a.get('소장님')), coachPhone_(String(a.get('소장님')).trim()),
-            coachVars_(vars_(app.get), String(a.get('소장님')).trim(), String(a.get('설명회') || ''), String(a.get('응답 토큰'))));
+          if (app) {
+            var cname = String(a.get('소장님')).trim(), cphone = coachPhone_(cname);
+            var cv = coachVars_(vars_(app.get), cname, String(a.get('설명회') || ''), String(a.get('응답 토큰')));
+            cv['응답기한'] = krDate_(due) + ' ' + krTime_(Utilities.formatDate(due, TZ, 'HH:mm'));
+            cv['소장님연락처'] = cphone ? cphone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : '(시트에 없음)';
+            notify_('COACH_REMIND', cname, cphone, cv);
+            notifyHQ_('HQ_COACH_LATE', cv);   // 실장님이 소장님께 전화로 독촉
+          }
         }
       });
     }
@@ -731,21 +747,45 @@ function onEditInstalled(e) {
   }
 }
 
-/** 소장님 응답 기한 = 요청 시각의 정각(분·초 버림) + RESPONSE_HOURS. 주말에 걸리면 월요일 같은 시각으로 미룬다.
- *  예) 화 8:11 → 수 8:00 / 금 14:30 → (토 14:00) → 월 14:00 / 토 10:05 → (일 10:00) → 월 10:00 */
+/** 소장님 응답 기한 = 요청 시각의 정각(분·초 버림) + RESPONSE_HOURS. 주말·휴무일에 걸리면 다음 평일 같은 시각으로 미룬다.
+ *  예) 화 8:11 → 수 8:00 / 금 14:30 → (토 14:00) → 월 14:00 / 토 10:05 → (일 10:00) → 월 10:00 / 12월 24일(목) 9:30 → (25일 휴무) → 28일(월) 9:00 */
 function respondDue_(from) {
   var d = new Date(from.getTime());
   d.setMinutes(0, 0, 0);
-  d = new Date(d.getTime() + RESPONSE_HOURS * 3600 * 1000);
-  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
-  return d;
+  return nextWorkday_(new Date(d.getTime() + RESPONSE_HOURS * 3600 * 1000));
 }
 
-/** 결제 기한 = 지금 + PAY_HOURS. 주말에 걸리면 월요일 같은 시각으로 미룬다. */
+/** 결제 기한 = 지금 + PAY_HOURS. 주말·휴무일에 걸리면 다음 평일 같은 시각으로 미룬다. */
 function payDeadline_(from) {
-  var d = new Date(from.getTime() + PAY_HOURS * 3600 * 1000);
-  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return nextWorkday_(new Date(from.getTime() + PAY_HOURS * 3600 * 1000));
+}
+
+/** 주말이거나 「설정」 탭 「휴무일」에 있는 날이면 다음 평일 같은 시각으로 */
+function nextWorkday_(d) {
+  var off = holidays_();
+  while (d.getDay() === 0 || d.getDay() === 6 || off.indexOf(Utilities.formatDate(d, TZ, 'yyyy-MM-dd')) >= 0) d.setDate(d.getDate() + 1);
   return d;
+}
+function holidays_() {
+  return (conf_('휴무일').match(/\d{4}[-.\/]\s*\d{1,2}[-.\/]\s*\d{1,2}/g) || []).map(function (s) {
+    var p = s.split(/[-.\/]\s*/);
+    return p[0] + '-' + ('0' + p[1]).slice(-2) + '-' + ('0' + p[2]).slice(-2);
+  });
+}
+
+/** 독촉 보낼 때 = 마감 REMIND_HOURS 전. 그때가 밤(QUIET_FROM~QUIET_TO)이면 아침 QUIET_TO시로 미루고,
+ *  그러면 마감이 지나 버리는 경우(마감 자체가 새벽)는 밤이 되기 전(QUIET_FROM시 1시간 전)에 미리 보낸다. */
+function remindAt_(due) {
+  var t = new Date(due.getTime() - REMIND_HOURS * 3600 * 1000), h = t.getHours();
+  if (h < QUIET_FROM && h >= QUIET_TO) return t;
+  var morning = new Date(t.getTime());
+  if (h >= QUIET_FROM) morning.setDate(morning.getDate() + 1);
+  morning.setHours(QUIET_TO, 0, 0, 0);
+  if (morning < due) return morning;
+  var evening = new Date(morning.getTime());
+  evening.setDate(evening.getDate() - 1);
+  evening.setHours(QUIET_FROM - 1, 0, 0, 0);
+  return evening;
 }
 
 function removeBlock_(id) {
@@ -767,7 +807,7 @@ function fillPayment_(sh, row) {
   var fee = num_(g('금액'));
   if (!fee) { cells[3].setValue('(금액을 입력하면 문구가 만들어집니다)'); return; }
   var msg = '[클럽하와이] ' + g('확정 강연자') + ' 소장님 설명회 일정이 ' + krDate_(date) + (g('확정 시간') ? ' ' + krTime_(timeStr_(g('확정 시간'))) : '') + '로 확정되었습니다. ' +
-    '결제 금액은 ' + fee.toLocaleString('ko-KR') + '원(VAT 별도)입니다. ' +
+    '결제 금액은 ' + vatIn_(fee).toLocaleString('ko-KR') + '원(VAT 포함)입니다. ' +
     '취소 시 ' + krMD_(d100) + '까지 100%, ' + krMD_(d70) + '까지 70%, ' + krMD_(d50) + '까지 50% 환불되며, ' + krMD_(dNo) + '부터는 환불되지 않습니다.';
   cells[3].setValue(msg);
 }
@@ -829,8 +869,10 @@ function cut_(t, n) { return t.length > n ? t.slice(0, n) + '…(전체는 링�
 function payText_(g) {
   var fee = num_(g('금액'));
   if (!fee) return '';
-  return fee.toLocaleString('ko-KR') + '원 (VAT 별도)';
+  return vatIn_(fee).toLocaleString('ko-KR') + '원 (VAT 포함, 공급가액 ' + fee.toLocaleString('ko-KR') + '원)';
 }
+/** 시트 「금액」은 웹 가격표와 같은 VAT 별도 금액 — 안내는 VAT 10%를 더한 금액으로 */
+function vatIn_(fee) { return Math.round(fee * 1.1); }
 function refundText_(date) {
   return krMD_(shift_(date, -15)) + '까지 100%, ' + krMD_(shift_(date, -8)) + '까지 70%, ' + krMD_(shift_(date, -4)) + '까지 50% 환불, ' +
     krMD_(shift_(date, -3)) + '부터는 환불되지 않습니다.';
