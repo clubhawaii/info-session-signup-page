@@ -20,15 +20,18 @@ var MAX_PICKS = 1;
 // ▼ 소장님 응답 기한(약 24시간) — 요청 시각의 「정각」부터 셉니다(8시 11분 → 다음 날 8시). 기한이 주말·공휴일(「설정」 탭 「휴무일」)이면 다음 평일 같은 시각.
 //   지나면 「응답 없음(불가)」. config.js의 RESPONSE_HOURS와 같게
 var RESPONSE_HOURS = 24;
-// ▼ 마감 몇 시간 전에 아직 답이 없는 소장님께 독촉 알림톡을 한 번 보낼지 (같은 때 본사에도 「전화 확인 필요」 알림)
+// ▼ 마감 몇 시간 전에 아직 답이 없는 소장님께 독촉 알림톡을 한 번 보낼지
 var REMIND_HOURS = 6;
 // ▼ 독촉을 보내지 않는 밤 시간 — QUIET_FROM시부터 다음 날 QUIET_TO시 전까지는 미뤘다가 QUIET_TO시에 보냄
 //   (그때는 이미 마감이 지나 있으면 밤이 되기 전 저녁에 미리 보냄)
 var QUIET_FROM = 22, QUIET_TO = 7;
 // ▼ 같은 날 일정 겹침 기준(시간) — config.js의 OVERLAP_HOURS와 같게
 var OVERLAP_HOURS = 3;
-// ▼ 결제 기한: 확정·결제 안내를 보낸 때부터 (시간). 기한이 주말·공휴일에 걸리면 다음 평일 같은 시각으로 미룸
-var PAY_HOURS = 24;
+// ▼ 결제 기한: 확정·결제 안내를 보낸 때부터 3일(시간). 기한이 주말·공휴일에 걸리면 다음 평일 같은 시각으로 미룸 — 2026-12-15
+var PAY_HOURS = 72;
+// ▼ 만족도 조사: 설명회 다음 날 SURVEY_HOUR시부터 원장님께 설문 알림톡 (결제완료인 신청만, 진행일이 SURVEY_MAX_DAYS일 넘게 지난 건 보내지 않음)
+var SURVEY_PAGE_URL = 'https://clubhawaii.github.io/info-session-signup-page/survey.html';
+var SURVEY_HOUR = 10, SURVEY_MAX_DAYS = 7;
 // ▼ 진행일까지 최소 남아야 하는 날 수 (config.js의 MIN_DAYS와 같게)
 var MIN_DAYS = 42;   // 한 달 반(6주) — 2026-12-11
 // ▼ 맞춤 설명회 — 소장님 설명회 대신 이 이름으로 들어오면 준비 기간이 더 길고 요청사항이 필수 (config.js의 CUSTOM_NAME·CUSTOM_MIN_DAYS와 같게). 금액은 담당자가 정함
@@ -42,7 +45,7 @@ var CUSTOM_MIN_DAYS = 42;
  * 설정 전이거나 템플릿 ID가 없으면 보내지 않고 「알림기록」 시트에 "미발송(설정 전)"으로 문구만 남깁니다.
  */
 
-var SH = { APPS: '신청내역', ANS: '소장님 응답', COACH: '강연자', TOPIC: '설명회', SUBMIT: '프로필 제출', BLOCK: '예약불가', HQ: '본사 알림', CONF: '설정', LOG: '알림기록' };
+var SH = { APPS: '신청내역', ANS: '소장님 응답', COACH: '강연자', TOPIC: '설명회', SUBMIT: '프로필 제출', BLOCK: '예약불가', HQ: '본사 알림', CONF: '설정', LOG: '알림기록', SURVEY: '만족도' };
 var TZ = 'Asia/Seoul';
 // 신청 한 건의 상태
 var ST = {
@@ -92,6 +95,10 @@ var CONF_ROWS = [
    '평일 중 쉬는 날(공휴일·대체공휴일·임시공휴일·회사 휴무). 쉼표로 구분, 예) 2027-01-01. 소장님 응답 기한·결제 기한이 이 날이면 다음 평일로 미룹니다. 매년 12월에 다음 해 공휴일을 추가해 주세요.']
 ];
 var LOG_HEADERS = ['일시', '종류', '받는 사람', '번호', '결과', '내용'];
+// 만족도 — 원장님 설문 응답 한 건에 한 줄 (점수는 1~5)
+var SURVEY_HEADERS = ['제출일시', '신청번호', '학원명', '원장님', '소장님', '설명회', '진행일', '전체 만족도', '강연 내용', '소장님 전달력', '참석자 반응', '본사 진행·응대', '다시 신청', '좋았던 점', '아쉬운 점', '듣고 싶은 주제·소장님'];
+// 「신청내역」에 이름으로 찾아 쓰는 만족도 칸 (없으면 맨 오른쪽에 생김)
+var SV_COL = { SENT: '만족도 조사 발송', TOKEN: '만족도 토큰', DONE: '만족도 응답' };
 // 소장님이 넣을 수 있는 링크 — 클럽하와이·이즈유 유튜브, 클럽하와이 블로그에 있는 본인 영상·글만 (config.js와 같게). 기준 밖 링크는 저장·노출하지 않음
 var LINK_TYPES = ['클럽하와이 유튜브', '이즈유 유튜브', '클럽하와이 블로그'];
 // 받을 수 있는 유튜브 채널 (config.js의 CH_YOUTUBES와 같게) — 두 유튜브 구분 모두 이 채널들 영상이면 통과
@@ -123,6 +130,12 @@ var TEMPLATES = {
     '[클럽하와이] 설명회 소장님 일정 안내\n\n#{원장님} 원장님, 신청해 주신 설명회의 소장님 일정을 확인했습니다.\n\n' +
     '■ 신청번호: #{신청번호}\n■ 희망 일정: #{일정}\n■ 신청 소장님: #{소장님목록}\n\n' +
     '아쉽게도 #{소장님목록} 소장님은 이 일정에 출강이 어렵습니다.\n담당자가 연락드려 다른 일정이나 소장님을 안내드리겠습니다.',
+  // 설명회 다음 날 — 만족도 조사
+  DIRECTOR_SURVEY:
+    '[클럽하와이] 설명회 만족도 조사 안내\n\n#{원장님} 원장님, 설명회를 함께해 주셔서 감사합니다.\n\n' +
+    '■ 소장님: #{확정강연자}\n■ 설명회: #{확정설명회}\n■ 일정: #{확정일시}\n\n' +
+    '더 좋은 설명회를 준비할 수 있도록 짧은 만족도 조사(약 1분)에 답해 주세요.\n▶ ' + SURVEY_PAGE_URL + '?t=#{설문토큰}\n\n' +
+    '※ 본 메시지는 클럽하와이 설명회를 신청해 진행하신 원장님께, 설명회 다음 날 발송됩니다.',
   // ── 소장님 ──
   COACH_REQUEST:
     '[클럽하와이] 설명회 출강 요청\n\n#{소장님}님, 설명회 출강 요청이 들어왔습니다.\n\n' +
@@ -165,11 +178,6 @@ var TEMPLATES = {
   HQ_PROFILE:
     '[강연자 정보] #{소장님} 소장님이 정보를 제출했습니다\n\n바뀐 항목: #{바뀐항목}\n\n' +
     '시트 「프로필 제출」에서 내용을 확인한 뒤, 그 줄을 고르고 메뉴 「설명회 → 선택한 프로필 제출을 강연자 정보에 반영」을 눌러 주세요.',
-  // 소장님 독촉과 같은 때 — 실장님이 소장님께 전화로 응답을 부탁드림
-  HQ_COACH_LATE:
-    '[사내 업무용 메시지] 소장님 미응답 — 전화 확인 필요 #{신청번호}\n\n내부 담당자님, #{소장님} 소장님이 아직 출강 요청에 응답하지 않으셨습니다.\n\n' +
-    '■ 응답 기한: #{응답기한}\n■ 소장님 연락처: #{소장님연락처}\n■ 학원: #{학원명} (#{원장님} 원장님)\n■ 일정: #{일정}\n■ 설명회: #{설명회}\n\n' +
-    '소장님께 전화로 응답을 부탁드려 주세요. 기한이 지나면 「응답 없음(불가)」로 처리됩니다.\n\n※ 본 메시지는 클럽하와이 설명회 신청을 담당하는 내부 담당자에게, 소장님이 출강 요청에 아직 응답하지 않으셨을 때 응답 기한 전에 발송됩니다.',
   HQ_PAY_OVERDUE:
     '[설명회] 결제 기한 지남 #{신청번호}\n\n#{학원명} (#{원장님} 원장님 · #{연락처})\n확정: #{확정강연자} · #{확정일시}\n결제 기한: #{결제기한}\n\n' +
     '원장님께 확인 후 결제 또는 취소 처리해 주세요. 취소하면 강연자 날짜가 다시 열립니다.'
@@ -200,6 +208,7 @@ function setupSheets() {
   var have = rows_(conf).map(function (r) { return String(r['항목']).trim(); });
   CONF_ROWS.forEach(function (r) { if (have.indexOf(r[0]) < 0) conf.appendRow(r); });
   ensureSheet_(ss, SH.LOG, LOG_HEADERS);
+  ensureSheet_(ss, SH.SURVEY, SURVEY_HEADERS);
 
   var rows = apps.getMaxRows() - 1;
   apps.getRange(2, col_('상태'), rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUS, true).build());
@@ -277,6 +286,7 @@ function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
     if (p.action === 'request') return json_(getRequest_(p.t));
+    if (p.action === 'survey') return json_(getSurvey_(p.t));
     var ss = SpreadsheetApp.getActive();
     var topics = topicsByCoach_(true);
     var coaches = rows_(ss.getSheetByName(SH.COACH)).filter(function (r) {
@@ -358,6 +368,7 @@ function doPost(e) {
     if (d.action === 'profileUpload') return json_(profileUpload_(d));
     if (d.action === 'profileSubmit') return json_(profileSubmit_(d));
     if (d.action === 'respond') return json_(respond_(d));
+    if (d.action === 'survey') return json_(saveSurvey_(d));
     if (d.action === 'myApps') return json_(myApps_(d));
     return json_(apply_(d));
   } catch (err) {
@@ -686,9 +697,7 @@ function checkDeadlines() {
             var cname = String(a.get('소장님')).trim(), cphone = coachPhone_(cname);
             var cv = coachVars_(vars_(app.get), cname, String(a.get('설명회') || ''), String(a.get('응답 토큰')));
             cv['응답기한'] = krDate_(due) + ' ' + krTime_(Utilities.formatDate(due, TZ, 'HH:mm'));
-            cv['소장님연락처'] = cphone ? cphone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : '(시트에 없음)';
             notify_('COACH_REMIND', cname, cphone, cv);
-            notifyHQ_('HQ_COACH_LATE', cv);   // 실장님이 소장님께 전화로 독촉
           }
         }
       });
@@ -704,9 +713,73 @@ function checkDeadlines() {
         notifyHQ_('HQ_PAY_OVERDUE', vars_(g));
       }
     });
+    surveys_(sh, now);
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ================= 설명회가 끝난 뒤: 진행완료 · 만족도 조사 ================= */
+
+/** 진행일이 지난 「결제완료」 신청은 「진행완료」로 바꾸고, 다음 날 SURVEY_HOUR시부터 원장님께 만족도 조사 알림톡을 한 번 보낸다. */
+function surveys_(sh, now) {
+  var m = sh.getLastRow();
+  if (m < 2) return;
+  var cSent = headerCol_(sh, SV_COL.SENT), cTok = headerCol_(sh, SV_COL.TOKEN);
+  headerCol_(sh, SV_COL.DONE);
+  var width = sh.getLastColumn(), vals = sh.getRange(2, 1, m - 1, width).getValues();
+  var today = today_(), oldest = shift_(today, -SURVEY_MAX_DAYS);
+  vals.forEach(function (r, k) {
+    var g = rowGetter_(r), date = g('확정일'), status = String(g('상태')), row = k + 2;
+    if (!(date instanceof Date) || date >= today) return;
+    if (status === ST.PAID) { sh.getRange(row, col_('상태')).setValue(ST.DONE); status = ST.DONE; }
+    if (status !== ST.DONE || r[cSent - 1] || date < oldest || now.getHours() < SURVEY_HOUR) return;
+    var token = Utilities.getUuid().replace(/-/g, '');
+    sh.getRange(row, cTok).setValue(token);
+    sh.getRange(row, cSent).setValue(now);
+    var v = vars_(g);
+    v['설문토큰'] = token;
+    notify_('DIRECTOR_SURVEY', v['원장님'], v['연락처'], v);
+  });
+}
+
+function surveyRow_(token) {
+  token = String(token || '').trim();
+  if (!/^[0-9a-f]{32}$/.test(token)) return null;
+  var sh = SpreadsheetApp.getActive().getSheetByName(SH.APPS), c = headerCol_(sh, SV_COL.TOKEN, true);
+  if (!c || sh.getLastRow() < 2) return null;
+  var toks = sh.getRange(2, c, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < toks.length; i++) if (String(toks[i][0]) === token) {
+    var row = i + 2, g = rowGetter_(sh.getRange(row, 1, 1, APP_HEADERS.length).getValues()[0]);
+    return { sh: sh, row: row, g: g, done: !!sh.getRange(row, headerCol_(sh, SV_COL.DONE)).getValue() };
+  }
+  return null;
+}
+
+/** 설문 화면에 보여 줄 내용 — 학원·소장님·설명회·날짜만 */
+function getSurvey_(token) {
+  var x = surveyRow_(token);
+  if (!x) return { ok: false, error: '링크가 올바르지 않습니다. 알림톡의 링크로 다시 들어와 주세요.' };
+  var g = x.g, date = g('확정일');
+  return { ok: true, survey: { academy: String(g('학원명')), director: String(g('원장님 성함')), coach: String(g('확정 강연자')),
+    product: String(g('확정 설명회') || ''), date: date instanceof Date ? Utilities.formatDate(date, TZ, 'yyyy-MM-dd') : '', done: x.done } };
+}
+
+function saveSurvey_(d) {
+  var x = surveyRow_(d.t);
+  if (!x) return { ok: false, error: '링크가 올바르지 않습니다.' };
+  if (x.done) return { ok: false, error: '이미 응답해 주셨습니다. 감사합니다.' };
+  function score(v) { v = Math.round(Number(v)); return v >= 1 && v <= 5 ? v : ''; }
+  function txt(v) { return safe_(String(v == null ? '' : v).slice(0, 1000)); }
+  var a = d.answers || {};
+  if (!score(a.overall)) return { ok: false, error: '전체 만족도를 골라 주세요.' };
+  var g = x.g, date = g('확정일');
+  SpreadsheetApp.getActive().getSheetByName(SH.SURVEY).appendRow([new Date(), String(g('신청번호')), String(g('학원명')), String(g('원장님 성함')),
+    String(g('확정 강연자')), String(g('확정 설명회') || ''), date instanceof Date ? date : '',
+    score(a.overall), score(a.content), score(a.delivery), score(a.reaction), score(a.service),
+    txt(a.again), txt(a.good), txt(a.bad), txt(a.wish)]);
+  x.sh.getRange(x.row, headerCol_(x.sh, SV_COL.DONE)).setValue(new Date());
+  return { ok: true };
 }
 
 /* ================= 시트 직접 편집 시 자동 처리 ================= */
