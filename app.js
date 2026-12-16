@@ -273,8 +273,9 @@
   function ptypeOf(t) { return areaPage(t.area) === "biz" ? "biz" : "edu"; }
   // 검색 결과에서 다른 상품의 설명회를 누르면 그 상품으로 바꿈 (검색어는 그대로)
   function ensurePtype(t) {
+    if (!t) return;
     var id = ptypeOf(t);
-    if (!t || id === S.ptype) return;
+    if (id === S.ptype) return;
     var q = S.q;
     setPtype(id);   // 고른 설명회는 그대로 둠 — 보기만 해도 지워지지 않게
     S.q = q;
@@ -418,7 +419,6 @@
       '<div class="ec-coach">' + avatar(c, "xs") + "<span>" + esc(c.name) + "</span></div>" +
       targetLine(c, t) +
       // 목록에서는 바로 담지 않음 — 카드를 눌러 상세에서 고름 (고른 카드만 표시)
-      (on ? '<div class="ec-act"><span class="pick-btn on">✓ 선택됨</span></div>' : "") +
       "</div></div>";
   }
 
@@ -735,7 +735,26 @@
     b += '<button type="button" class="pg-arrow" data-page="' + (PAGE + 1) + '"' + (PAGE === pages ? " disabled" : "") + ' aria-label="다음 페이지">›</button>';
     return '<nav class="pager" aria-label="설명회 페이지">' + b + "</nav>";
   }
+  // 「원하는 주제로 맞춤 설명회 요청하기」 — 설명회 대신 소장님만 고름 (주제는 다음 단계 요청사항에)
+  var CUSTOM_PICK = false;
+  var CUSTOM_LINK = '<button type="button" class="custom-link" data-custom-start>원하는 주제로 맞춤 설명회 요청하기 ›</button>';
+  function renderCustomPick() {
+    var cs = S.coaches.filter(function (c) { return c.edu.length || c.biz.length; }).slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+    $("resultHead").innerHTML = '<div class="no-match-box custom-head"><b>맞춤 설명회 요청</b><p>원하는 주제를 함께 준비할 <b>소장님을 선택</b>해 주세요. 주제·대상·학원 상황은 다음 단계 <b>요청사항</b>에 적어 주시면 됩니다.<br>' +
+      "준비 기간이 필요해 진행일 " + (CUSTOM_DAYS / 7) + "주 뒤 날짜부터 고를 수 있고, 비용은 담당자가 요청 내용을 확인한 후 별도로 안내해 드립니다.</p>" +
+      '<button type="button" class="inline-link" data-custom-exit>‹ 설명회 목록으로 돌아가기</button></div>';
+    $("kwChips").innerHTML = "";
+    $("pairHint").hidden = true;
+    $("noMatch").hidden = true;
+    $("coachList").innerHTML = '<div class="cpick-list">' + cs.map(function (c) {
+      var sub = c.mainTitle ? "주력 · " + c.mainTitle : (c.slogan[0] || c.history[0] || "");
+      return '<div class="cpick">' + avatar(c, "md") + '<div class="cp-txt"><b>' + esc(c.name) + " 소장님</b>" + (sub ? "<span>" + esc(sub) + "</span>" : "") +
+        '<button type="button" class="link cp-more" data-more="' + esc(c.name) + '">프로필 보기</button></div>' +
+        '<button type="button" class="btn primary sm" data-tc="' + esc(c.name) + '" data-tt="' + esc(CUSTOM) + '">이 소장님께 요청 ›</button></div>';
+    }).join("") + "</div>";
+  }
   function renderCoaches() {
+    if (CUSTOM_PICK) { renderCustomPick(); return; }
     var unit = S.ptype === "biz" ? "교육 대상" : "학년";
     REC = recommendTopics();
     var gs = effGrades(), gtxt = gs.length ? gs.map(gl).join(", ") + " " : "";
@@ -745,7 +764,7 @@
     else if (REC.mode === "match") head = '<div class="rh"><h3>찾으시는 주제와 맞는 설명회</h3><span>' + n + "개</span></div>";
     else if (REC.mode === "coach") head = '<div class="rh"><h3>' + esc(REC.who.map(function (c) { return c.name; }).join(", ")) + " 소장님 " + esc(gtxt) + "설명회</h3><span>" + n + '개 · <button type="button" class="inline-link" data-profile="' + esc(REC.who[0].name) + '">프로필 보기 ›</button></span></div>';
     else if (REC.mode === "all") head = '<div class="rh"><h3>' + (gtxt ? esc(gtxt) + "설명회" : "전체 설명회 목록") + "</h3></div>";
-    else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다. 원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p></div>";
+    else head = '<div class="no-match-box"><b>딱 맞는 설명회가 없습니다</b><p>' + esc(gtxt || "전체 ") + "설명회 " + n + "개를 보여 드립니다.</p>" + CUSTOM_LINK + "</div>";
     $("resultHead").innerHTML = head;
     var top = C.TOP_BADGE || 3;
     // 한 페이지 PER개 · 아래 페이지 번호로 넘김 (검색어·학년·상품이 바뀌면 1페이지부터)
@@ -757,7 +776,7 @@
     $("coachList").innerHTML = items.slice(from, from + PER).map(function (x, i) { return eduCard(x, REC.mode === "match" && from + i < top); }).join("") + pagerHtml(pages) + (PAGE === pages ? moreBtn(REC) : "");
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
-    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p>';
+    $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>찾는 주제가 없으신가요? ' + CUSTOM_LINK + "</p>";
   }
 
   function togglePick(c) {
@@ -825,9 +844,8 @@
   function topicOn(c, name) { return S.picked.indexOf(c.name) >= 0 && S.product[c.name] === name; }
   function topicBtn(c, name) {
     if (S.step !== 1) return "";
-    return topicOn(c, name)
-      ? '<button type="button" class="pick-btn on tc-pick" disabled>✓ 선택됨</button>'
-      : '<button type="button" class="pick-btn tc-pick" data-tc="' + esc(c.name) + '" data-tt="' + esc(name) + '">선택</button>';
+    // 「선택됨」 표시 없이 — 누르면 이 설명회로 정하고 바로 날짜·시간 선택으로
+    return '<button type="button" class="pick-btn tc-pick" data-tc="' + esc(c.name) + '" data-tt="' + esc(name) + '">선택하고 날짜·시간 고르기 ›</button>';
   }
   var DETAIL_T = "";   // 설명회 카드에서 상세를 열었을 때 그 설명회
   function detailTopics(c) {
@@ -939,10 +957,8 @@
   }
   // 상세 창 아래 버튼 — 설명회 카드에서 열었으면 「선택」, 이미 골랐거나 그냥 열었으면 「확인」(닫기)
   function detailCta(c) {
-    if (DETAIL_FROM === "lineup" && S.picked.indexOf(c.name) >= 0 && S.product[c.name] && (!DETAIL_T || topicOn(c, DETAIL_T)))
-      return '<button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>';
-    if (DETAIL_T && !topicOn(c, DETAIL_T) && c.topics.some(function (t) { return t.name === DETAIL_T; }))
-      return '<button type="button" class="btn primary" data-tc="' + esc(c.name) + '" data-tt="' + esc(DETAIL_T) + '" data-closeafter>선택</button>';
+    if (S.step === 1 && DETAIL_T && c.topics.some(function (t) { return t.name === DETAIL_T; }))
+      return '<button type="button" class="btn primary" data-tc="' + esc(c.name) + '" data-tt="' + esc(DETAIL_T) + '">선택하고 날짜·시간 고르기 ›</button>';
     return '<button type="button" class="btn primary" data-close>확인</button>';
   }
   // 담기만 눌렀을 때 함께 담길 설명회 — 맞는 강연자가 없던 검색이면 맞춤 설명회, 아니면 검색어와 가장 맞는 것 → 첫 설명회
@@ -1098,7 +1114,13 @@
     $("sumPriceNote").innerHTML = '<em class="vat">VAT 별도</em>' + (t ? " · 출장비 " + man(TRAVEL_FEE) + "만원 포함" : "");
   }
 
+  // 개인정보 제3자 제공 — 제공받는 자를 고른 소장님 이름으로
+  function renderThird() {
+    var txt = S.picked.length ? S.picked.join(", ") + " 소장님 (설명회 강연자)" : "신청서에서 고르신 소장님(설명회 강연자)";
+    each(document.querySelectorAll(".third-coach"), function (el) { el.textContent = txt; });
+  }
   function renderSummary() {
+    renderThird();
     var h = summaryHtml();
     $("sumPicks").innerHTML = h.picks;
     $("sumWhen").innerHTML = h.when;
@@ -1251,6 +1273,7 @@
   }
 
   var AGREES = ["agreePrivacy", "agreeThird", "agreeShoot", "agreePhoto", "agreePolicy"];
+  var AGREE_OPTIONAL = ["agreePhoto"];   // [선택] 현장 사진 홍보 활용 — 동의하지 않아도 신청 가능
   function syncAgreeAll() { $("agreeAll").checked = AGREES.every(function (n) { return $("form").elements[n].checked; }); }
   function fv(n) { return String($("form").elements[n].value || "").trim(); }
   // 빠진·틀린 항목 목록 (화면에 표시하지 않고 세기만 함)
@@ -1270,7 +1293,7 @@
       if (!fv("vaddr1")) bad("vaddr1", "설명회 진행 장소를 입력하거나 「학원 주소와 동일합니다.」를 체크해 주세요.");
       else if (!fv("vaddr2")) bad("vaddr2", "상세 주소나 장소 이름을 입력해 주세요.");
     }
-    AGREES.forEach(function (n) { if (!form.elements[n].checked) bad(n, ""); });
+    AGREES.forEach(function (n) { if (AGREE_OPTIONAL.indexOf(n) < 0 && !form.elements[n].checked) bad(n, ""); });
     return out;
   }
   // 한 칸만 다시 검사해서 틀렸으면 빨갛게 (칸을 벗어날 때)
@@ -1303,6 +1326,7 @@
       address: address,
       venue: form.elements.venueSame.checked ? address + " (학원)" : v("vaddr1") + " " + v("vaddr2") + (v("vzip") ? " (" + v("vzip") + ")" : ""),
       attendees: v("attendees"), request: $("request").value.trim(),
+      agreePhoto: form.elements.agreePhoto.checked,
       date: S.date, time: S.time,
       picks: S.picked.map(function (n) { return { coach: n, product: S.product[n] || "" }; }),
       kind: kindOf(S.kind).name,
@@ -1467,6 +1491,16 @@
       if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t, "lineup"); }
     });
     $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); searchFor($("searchQ").value.trim()); });
+    // 맞춤 설명회 요청 — 소장님만 고르는 목록으로 / 돌아가기
+    document.addEventListener("click", function (e) {
+      var st = e.target.closest("[data-custom-start]"), ex = e.target.closest("[data-custom-exit]");
+      if (!st && !ex) return;
+      CUSTOM_PICK = !!st;
+      each(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+      if (S.step !== 1) go(1);
+      renderCoaches();
+      jumpTo("resultHead");
+    });
     // 「비슷한 설명회 N개 더 보기」 — 검색 결과 창·설명회 목록 둘 다
     document.addEventListener("click", function (e) {
       if (!e.target.closest("[data-moresim]")) return;
@@ -1626,7 +1660,12 @@
         var pc = findCoach(tc.dataset.tc), dlg = tc.hasAttribute("data-closeafter") && tc.closest("dialog");
         if (pc) ensurePtype(topicOf(pc, tc.dataset.tt));
         pickTopic(pc, tc.dataset.tt);
-        if (dlg) dlg.close();
+        // 고르면 「선택됨」으로 남겨 두지 않고 바로 날짜·시간 선택으로 넘어감
+        if (pc && S.product[pc.name] === tc.dataset.tt) {
+          each(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+          CUSTOM_PICK = false;
+          go(3);
+        } else if (dlg) dlg.close();
         return;
       }
       var pk = e.target.closest("[data-pick]");

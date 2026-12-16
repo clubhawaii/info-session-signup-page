@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="대한민국 입시의 정점, 이제 우리 학원의 무대에서. 최정상 전문가를 우리 학원 설명회·특강·조직 교육에 초청하세요.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261216f">
+  <link rel="stylesheet" href="styles.css?v=20261216g">
 </head>
 <body data-step="1">
   <div class="demo-bar" id="demoBar" hidden><span id="demoText">시험 모드 — 예시 데이터이며 신청은 저장되지 않습니다.</span></div>
@@ -276,13 +276,14 @@
               <label class="check"><input type="checkbox" name="agreeThird" required><span>개인정보 제3자 제공에 동의합니다 <em>필수</em></span></label>
               <details class="fold">
                 <summary>내용 보기</summary>
-                <p>제공받는 자: 신청서에서 고르신 소장님(설명회 강연자)<br>
+                <p>제공받는 자: <b class="third-coach">신청서에서 고르신 소장님(설명회 강연자)</b><br>
                 제공 항목: 학원명, 학원 주소, 설명회 진행 장소, 설명회 일정·강연 시간·종류·주제·대상, 예상 참석 인원, 요청사항<br>
                 제공 목적: 설명회 일정 확인 및 강의 준비<br>
                 보유 기간: 설명회 종료 시까지 (보관 기간: <span class="retention"></span>)<br>
                 동의하지 않으실 수 있으나, 이 경우 강연자 일정 확인이 어려워 신청할 수 없습니다.</p>
               </details>
 
+              <h3 class="agree-sec">촬영 및 게시 관련 동의</h3>
               <div class="rule-box">
                 <h3>설명회 촬영 및 콘텐츠 게시 안내</h3>
                 <ul class="dots">
@@ -291,7 +292,7 @@
                   <li>강의 자료 및 설명회 콘텐츠의 무단 촬영·복제·배포·게시와 승인된 목적 외 사용은 금지됩니다.</li>
                 </ul>
               </div>
-              <label class="check"><input type="checkbox" name="agreeShoot" required><span>위 촬영·게시 안내에 동의합니다 <em>필수</em></span></label>
+              <label class="check"><input type="checkbox" name="agreeShoot" required><span><em class="req-tag">[필수]</em> 위 촬영·게시 관련 운영 수칙을 확인하였으며, 이에 동의합니다.</span></label>
               <div class="rule-box">
                 <h3>현장 사진 홍보 활용</h3>
                 <ul class="dots">
@@ -299,7 +300,8 @@
                   <li>참석자의 얼굴이 식별되는 사진은 모자이크 처리하거나 활용 대상에서 제외합니다. 학원명 공개를 원하지 않으시는 경우, 담당자에게 사전에 말씀해 주세요.</li>
                 </ul>
               </div>
-              <label class="check"><input type="checkbox" name="agreePhoto" required><span>현장 사진의 홍보·마케팅 활용에 동의합니다 <em>필수</em></span></label>
+              <label class="check"><input type="checkbox" name="agreePhoto"><span><em class="opt-tag">[선택]</em> 현장 사진의 홍보·마케팅 활용에 동의합니다.</span></label>
+              <p class="hint opt-hint">동의하지 않으셔도 설명회 신청 및 진행에는 불이익이 없습니다.</p>
 
               <div class="policy-box" id="policyInline">
                 <h3>신청 기한 및 취소·환불 규정</h3>
@@ -525,6 +527,6 @@
   <script src="sample-data.js?v=20261130f"></script>
   <script src="thumbs.js?v=20261210a"></script>
   <script src="local-data.js" onerror="this.remove()"></script>
-  <script src="app.js?v=20261216f"></script>
+  <script src="app.js?v=20261216g"></script>
 </body>
 </html>

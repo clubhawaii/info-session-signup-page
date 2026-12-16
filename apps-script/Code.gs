@@ -418,7 +418,9 @@ function apply_(d) {
     if (!phone) { failed.push(p.coach); log_('COACH_REQUEST', p.coach, '', '미발송(연락처 없음)', ''); return; }
     notify_('COACH_REQUEST', p.coach, phone, coachVars_(v, p.coach, p.product, token));
   });
-  if (d.travel) sh.getRange(r, headerCol_(sh, '출장비')).setValue(safe_(d.travel));   // 출장비 대상이면 「출장비」 칸에 (칸이 없으면 맨 오른쪽에 만듦)
+  if (d.travel) sh.getRange(r, headerCol_(sh, '출장비')).setValue(safe_(d.travel));
+  // [선택] 현장 사진 홍보·마케팅 활용 동의 — Y/N (칸이 없으면 맨 오른쪽에 만듦). 사진을 쓰기 전에 이 칸을 확인
+  sh.getRange(r, headerCol_(sh, '사진 활용 동의')).setValue(d.agreePhoto === true ? 'Y' : 'N');   // 출장비 대상이면 「출장비」 칸에 (칸이 없으면 맨 오른쪽에 만듦)
   if (failed.length) v['소장님설명회'] += '\n※ 연락처가 없어 요청을 못 보낸 소장님: ' + failed.join(', ');
   notify_('DIRECTOR_RECEIVED', String(d.director), d.phone, v);
   notifyHQ_('HQ_NEW', v);
