@@ -171,7 +171,7 @@
     $("perk").innerHTML =
       '<div class="perk-top"><strong class="perk-mark">CLUB HAWAII<br>MEMBERSHIP</strong><span class="perk-chip" aria-hidden="true"></span></div>' +
       '<span class="perk-tag">MEMBER EXCLUSIVE PRICE</span>' +
-      '<p><em>클럽하와이 회원 학원</em>은 설명회 1회 <em>' + rangeText(save) + " 할인</em>된 회원 특별가로 신청하실 수 있습니다.</p>";
+      '<p><em>클럽하와이 구독 회원 학원</em>은 설명회 1회당 <em>' + rangeText(save).replace(/만원$/, "만 원") + " 할인</em>된 회원 특별가로 신청할 수 있습니다.</p>";
   }
   function renderPriceTable() {
     var dur = fv("duration"), m = memberVal();
@@ -612,7 +612,7 @@
         "<li><b>설명회 진행</b></li></ol>",
       price: "<h3>가격 안내</h3><p class=\"sub\">설명회 1회 기준, 모두 VAT 별도입니다.</p><table class=\"policy info-price\"><tr><th>강연 시간</th><th>회원</th><th>비회원</th></tr>" +
         DURS.map(function (d) { return "<tr><th>" + esc(d.label) + "</th><td><b>" + man(d.member) + "만원</b></td><td>" + man(d.nonmember) + "만원</td></tr>"; }).join("") +
-        "</table><ul class=\"dots\"><li>회원은 클럽하와이 회원 기준이며, 담당자 연락 때 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 내용을 확인한 뒤 금액을 따로 안내드립니다.</li></ul>",
+        "</table><ul class=\"dots\"><li>클럽하와이 구독 회원 여부는 담당자 연락 시 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 요청 내용을 확인한 후 별도로 비용을 안내해 드립니다.</li></ul>",
       custom: "<h3>" + esc(custom.name || "맞춤 설명회") + "</h3><p class=\"sub\">" + esc(custom.desc || "") + "</p><ul class=\"dots\">" +
         "<li>원하시는 주제, 대상(학년·학교), 우리 지역·학원의 특징을 요청사항에 적어 주세요.</li>" +
         "<li>" + esc(custom.note || "") + "</li><li>준비 기간이 필요해 진행일 한 달 반(" + (CUSTOM_DAYS / 7) + "주) 뒤 날짜부터 고를 수 있습니다.</li></ul>",
@@ -1179,7 +1179,9 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
     toast("입력한 내용을 지웠습니다. 다시 작성해 주세요.");
   }
-  function go(step) {
+  // how: "init"(처음 열 때) · "pop"(브라우저 뒤로/앞으로) · 없음(버튼·단계 표시를 눌러 이동)
+  function go(step, how) {
+    var from = S.step;
     if (step === 2) step = S.step >= 3 ? 1 : 3;
     if (step >= 3) syncPtype();
     if (step >= 3 && (!S.picked.length || !productsDone())) step = 1;
@@ -1205,7 +1207,16 @@
       renderWhen();
     }
     renderSummary();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // 브라우저 뒤로가기로 단계를 오갈 수 있게 단계마다 기록을 남김
+    if (how === "init") history.replaceState({ step: step }, "");
+    else if (how !== "pop" && step !== from) history.pushState({ step: step }, "");
+    // 처음 열 때는 맨 위, 단계를 옮길 때는 메인 첫 화면이 아니라 그 단계(단계 표시) 위치로
+    if (how === "init" || finished) window.scrollTo({ top: 0, behavior: "smooth" });
+    else {
+      var anchor = step === 1 ? (document.querySelector(".lp-tabs-q") || $("steps")) : $("steps");
+      var y = anchor.getBoundingClientRect().top + window.pageYOffset - document.querySelector(".top").offsetHeight - 16;
+      window.scrollTo({ top: Math.max(0, y), behavior: how === "pop" ? "auto" : "smooth" });
+    }
     if (back) showRestore(step);
   }
 
@@ -1350,10 +1361,16 @@
       toast("주소 검색을 불러오지 못해 직접 입력으로 바꿨습니다.");
       return;
     }
-    $("postWrap").innerHTML = "";
+    // 검색 창 안에서 결과 쪽으로 자동 스크롤되면 맨 위 「검색 결과가 많습니다」 안내가 가려짐 —
+    // 검색 창 높이를 내용만큼 늘려 안쪽 스크롤을 없애고, 바깥(우리 창)은 새 검색마다 맨 위에서 시작
+    var wrap = $("postWrap");
+    wrap.innerHTML = '<div id="postInner"></div>';
+    wrap.scrollTop = 0;
     new window.daum.Postcode({
       width: "100%",
       height: "100%",
+      onresize: function (size) { $("postInner").style.height = Math.max(size.height, wrap.clientHeight) + "px"; },
+      onsearch: function () { wrap.scrollTop = 0; setTimeout(function () { wrap.scrollTop = 0; }, 300); },
       oncomplete: function (d) {
         var extra = [d.bname && /[동로가]$/.test(d.bname) ? d.bname : "", d.apartment === "Y" ? d.buildingName : ""].filter(Boolean).join(", ");
         zip.value = d.zonecode;
@@ -1363,7 +1380,7 @@
         a2.focus();
         renderSummary();
       }
-    }).embed($("postWrap"));
+    }).embed($("postInner"));
     $("postModal").showModal();
   }
 
@@ -1725,7 +1742,13 @@
       renderLineup();
       renderAllCount();
       if ($("allModal").open) renderAll();
-      go(step);
+      go(step, "init");
+      // 브라우저 뒤로가기·앞으로가기 → 그 단계로 (신청을 마친 뒤에는 움직이지 않음)
+      window.addEventListener("popstate", function (e) {
+        if (S.step === 5) return;
+        each(document.querySelectorAll("dialog[open]"), function (d) { d.close(); });
+        go((e.state && e.state.step) || 1, "pop");
+      });
     }).catch(function () {
       $("coachList").innerHTML = '<p class="empty">강연자 정보를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';
     });
