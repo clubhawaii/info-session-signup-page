@@ -389,7 +389,8 @@
     if (!hit.length) hit = all.filter(function (x) { return x.kw > 0; }).sort(byTopicScore);
     if (hit.length) {
       // 너무 많이 보이지 않게 — 제목에 검색어가 들어간 설명회만 먼저, 나머지 비슷한 설명회는 「더 보기」로
-      var main = hit.filter(function (x) { return x.title; });
+      var exact = hit.filter(function (x) { return norm(x.t.name) === norm(S.q); });   // 설명회 제목 그대로 검색하면 그 설명회만
+      var main = exact.length ? exact : hit.filter(function (x) { return x.title; });
       if (!main.length) main = hit.slice(0, MAIN_MAX);
       var more = hit.filter(function (x) { return main.indexOf(x) < 0; });
       return { mode: "match", items: main, more: more, Q: Q };
@@ -518,7 +519,7 @@
     }
     return { q: raw, items: [] };
   }
-  function attachSuggest(input, onPick) {
+  function attachSuggest(input, onPick, topicDetail) {
     var box = document.createElement("ul"), act = -1, items = [];
     box.className = "sugg"; box.hidden = true;
     input.parentNode.appendChild(box);
@@ -539,7 +540,7 @@
       var e = items[i]; if (!e) return;
       hide();
       // 설명회 제목을 고르면 검색하지 않고 그 설명회를 바로 엶 (긴 제목으로 검색하면 비슷한 설명회가 너무 많이 나옴)
-      if (e.kind === "설명회" && e.ref) { ensurePtype(e.ref.t); openDetail(e.ref.c, e.ref.t.name); return; }
+      if (topicDetail && e.kind === "설명회" && e.ref) { ensurePtype(e.ref.t); openDetail(e.ref.c, e.ref.t.name); return; }
       input.value = e.t; onPick(e.t);
     }
     input.addEventListener("input", show);
@@ -868,8 +869,13 @@
     if (!intro) intro = '<p class="muted">준비 중입니다.</p>';
     var topics = '<div id="detailTopics">' + detailTopics(c) + "</div>";
     // 유튜브 링크는 바로 재생, 나머지 링크는 버튼으로
-    var vids = c.links.filter(function (l) { return youtubeId(l.url); }).slice(0, 2);
-    var others = c.links.filter(function (l) { return vids.indexOf(l) < 0; });
+    // 유튜브 영상은 모두 임베드로만 보여 주고 링크 버튼은 두지 않음 (같은 영상은 한 번만). 링크 버튼은 블로그 등 유튜브가 아닌 것만
+    var vidIds = [], vids = c.links.filter(function (l) { var id = youtubeId(l.url); if (!id || vidIds.indexOf(id) >= 0) return false; vidIds.push(id); return true; });
+    var seenUrl = {}, others = c.links.filter(function (l) {
+      var id = youtubeId(l.url), key = String(l.url || "").trim().replace(/\/+$/, "").toLowerCase();
+      if (id || seenUrl[key]) return false;
+      seenUrl[key] = 1; return true;
+    });
     var media = vids.map(function (l) {
       return '<div class="video"><iframe src="https://www.youtube.com/embed/' + youtubeId(l.url) + '" allowfullscreen title="강의 영상"></iframe></div>';
     }).join("") +
@@ -1406,12 +1412,12 @@
       if (S.q) jumpTo("resultHead");
     });
     // 연관검색어
-    attachSuggest($("heroQ"), function (v) { searchFor(v); });
-    attachSuggest($("searchQ"), function (v) { searchFor(v); });
+    attachSuggest($("heroQ"), function (v) { searchFor(v); }, true);
+    attachSuggest($("searchQ"), function (v) { searchFor(v); }, true);
+    // 설명회 찾기 단계 — 새 창을 띄우지 않고 아래 설명회 목록을 검색에 맞게 바꿈 (설명회 제목·강연자 이름도 목록으로)
     attachSuggest($("q"), function (v) {
       S.q = v; renderFind(); renderCoaches(); renderSummary();
-      var c = exactCoach(v);
-      if (c) openCoach(c); else jumpTo("resultHead");
+      jumpTo("resultHead");
     });
     $("resultHead").addEventListener("click", function (e) {
       var b = e.target.closest("[data-profile]");
@@ -1426,8 +1432,7 @@
     $("q").addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.defaultPrevented) {
         e.target.blur();
-        var c = exactCoach(e.target.value);
-        if (c) openCoach(c); else if (S.q) jumpTo("resultHead");
+        if (S.q) jumpTo("resultHead");
       }
     });
     // 카드를 누르면 자세히 보기 — 담기는 카드 안 버튼과 상세 창 버튼으로
