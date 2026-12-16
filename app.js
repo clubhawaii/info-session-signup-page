@@ -580,9 +580,8 @@
     $("searchHead").innerHTML = head;
     $("searchQ").value = S.q;
     $("searchList").innerHTML = items.map(function (x, i) { return eduCard(x, R.mode === "match" && i < (C.TOP_BADGE || 3)); }).join("") + moreBtn(R);
-    $("searchFoot").innerHTML = picked
-      ? '<span class="sf-pick">선택: <b>' + esc(S.product[S.picked[0]]) + "</b> · " + esc(S.picked[0]) + '</span><button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>'
-      : '<span class="sf-pick muted">설명회를 눌러 자세히 보고 골라 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
+    // 고른 설명회 표시(「선택: …」)는 두지 않음 — 고르면 바로 날짜·시간으로 넘어감
+    $("searchFoot").innerHTML = '<span class="sf-pick muted">설명회를 눌러 자세히 보고 골라 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
   }
   function openSearch() {
     renderSearch();
@@ -1735,7 +1734,7 @@
     try { d = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
     if (!d || !Array.isArray(d.picked)) return 1;
     // 고르던 설명회가 있을 때만 상품(기업·기관)을 이어 감 — 아니면 늘 학부모·학생 설명회부터
-    if (d.picked.length && (C.PRODUCTS || []).some(function (p) { return p.id === d.ptype; })) S.ptype = d.ptype;
+    if (d.picked.length && d.step >= 3 && (C.PRODUCTS || []).some(function (p) { return p.id === d.ptype; })) S.ptype = d.ptype;
     S.grades = Array.isArray(d.grades) ? gradeList().filter(function (g) { return d.grades.indexOf(g) >= 0; }) : [];
     S.q = typeof d.q === "string" ? d.q : "";
     S.mode = d.mode || "";
