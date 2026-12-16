@@ -362,8 +362,16 @@
       else if (ckw.indexOf(w) >= 0 || c.genText.indexOf(w) >= 0) add(1, "");
     });
     var bonus = (c.mainGrade && effGrades().indexOf(c.mainGrade) >= 0 ? 1 : 0) + (c.video ? 0.5 : 0);
-    return { c: c, t: t, kw: kw, score: kw + bonus, hit: hit, direct: direct };
+    // 설명회 제목에 검색어(또는 그 비슷한 말)가 들어 있는지 — 「딱 맞는 설명회」로 먼저 보여 줌
+    var nm = norm(t.name), title = Q.hits.some(function (e) { return hasAny(nm, e.terms); }) || Q.words.some(function (w) { return nm.indexOf(w) >= 0; });
+    return { c: c, t: t, kw: kw, score: kw + bonus + (title ? 5 : 0), hit: hit, direct: direct, title: title };
   }
+  var MAIN_MAX = 6;   // 제목에 검색어가 든 설명회가 없을 때 먼저 보여 줄 개수
+  var SHOW_MORE = "";   // 「비슷한 설명회 더 보기」를 펼친 검색어
+  function moreBtn(R) {
+    return R.more && R.more.length && SHOW_MORE !== S.q ? '<div class="more-sim"><button type="button" class="btn ghost" data-moresim>비슷한 설명회 ' + R.more.length + "개 더 보기</button></div>" : "";
+  }
+  function shownItems(R) { return R.more && SHOW_MORE === S.q ? R.items.concat(R.more) : R.items; }
   function byTopicScore(a, b) { return b.score - a.score || a.c.name.localeCompare(b.c.name, "ko"); }
   function recommendTopics() {
     var Q = interpret(S.q), who = qCoaches(S.q), names = who.map(function (c) { return norm(c.name); });
@@ -379,7 +387,13 @@
     var hit = all.filter(function (x) { return x.direct > 0; }).sort(byTopicScore);
     if (!hit.length) hit = all.filter(function (x) { return x.kw >= 3; }).sort(byTopicScore);
     if (!hit.length) hit = all.filter(function (x) { return x.kw > 0; }).sort(byTopicScore);
-    if (hit.length) return { mode: "match", items: hit, Q: Q };
+    if (hit.length) {
+      // 너무 많이 보이지 않게 — 제목에 검색어가 들어간 설명회만 먼저, 나머지 비슷한 설명회는 「더 보기」로
+      var main = hit.filter(function (x) { return x.title; });
+      if (!main.length) main = hit.slice(0, MAIN_MAX);
+      var more = hit.filter(function (x) { return main.indexOf(x) < 0; });
+      return { mode: "match", items: main, more: more, Q: Q };
+    }
     return { mode: "none", items: all.sort(byTopicScore), Q: Q };   // 맞는 설명회가 없으면 이 학년 설명회 전체
   }
   // 설명회 카드 (썸네일 · 이름 · 강연자 · 키워드)
@@ -474,13 +488,13 @@
   function suggestPool() {
     if (POOL && POOL_N === S.coaches.length) return POOL;
     var seen = {}; POOL = [];
-    function add(t, kind, alt) {
+    function add(t, kind, alt, ref) {
       t = String(t || "").trim(); var n = norm(t);
       if (!t || n.length < 2 || seen[n]) return;
-      seen[n] = 1; POOL.push({ t: t, n: n, c: choOf(n), kind: kind, alt: (alt || []).map(norm) });
+      seen[n] = 1; POOL.push({ t: t, n: n, c: choOf(n), kind: kind, alt: (alt || []).map(norm), ref: ref });
     }
     DICT.forEach(function (e) { add(e.k, "키워드", (window.KEYWORDS || []).filter(function (x) { return x.k === e.k; }).map(function (x) { return (x.syn || []).join("|"); }).join("|").split("|")); });
-    S.coaches.forEach(function (c) { c.edu.concat(c.biz).forEach(function (t) { add(t.name, "설명회"); }); });
+    S.coaches.forEach(function (c) { c.edu.concat(c.biz).forEach(function (t) { add(t.name, "설명회", [], { c: c, t: t }); }); });
     S.coaches.forEach(function (c) { add(c.name, "강연자"); });
     POOL_N = S.coaches.length;
     return POOL;
@@ -521,7 +535,13 @@
       box.hidden = false;
     }
     function mark() { [].forEach.call(box.children, function (li, i) { li.classList.toggle("on", i === act); }); }
-    function pick(i) { var e = items[i]; if (!e) return; input.value = e.t; hide(); onPick(e.t); }
+    function pick(i) {
+      var e = items[i]; if (!e) return;
+      hide();
+      // 설명회 제목을 고르면 검색하지 않고 그 설명회를 바로 엶 (긴 제목으로 검색하면 비슷한 설명회가 너무 많이 나옴)
+      if (e.kind === "설명회" && e.ref) { ensurePtype(e.ref.t); openDetail(e.ref.c, e.ref.t.name); return; }
+      input.value = e.t; onPick(e.t);
+    }
     input.addEventListener("input", show);
     input.addEventListener("focus", function () { if (input.value.trim()) show(); });
     input.addEventListener("blur", function () { setTimeout(hide, 150); });
@@ -552,13 +572,13 @@
   }
   // 검색 결과 창 — 카드를 누르면 상세, 「선택」하면 아래 「날짜·시간 선택 ›」으로 바로 다음 단계
   function renderSearch() {
-    var R = recommendTopics(), n = R.items.length;
+    var R = recommendTopics(), items = shownItems(R), n = items.length;
     var picked = S.picked.length && S.product[S.picked[0]];
     var head = R.mode === "match" ? "「" + esc(S.q) + "」 관련 설명회 <span>" + n + "개</span>"
       : "「" + esc(S.q) + "」와 딱 맞는 설명회가 없어 전체 설명회를 보여 드립니다";
     $("searchHead").innerHTML = head;
     $("searchQ").value = S.q;
-    $("searchList").innerHTML = R.items.map(function (x, i) { return eduCard(x, R.mode === "match" && i < (C.TOP_BADGE || 3)); }).join("");
+    $("searchList").innerHTML = items.map(function (x, i) { return eduCard(x, R.mode === "match" && i < (C.TOP_BADGE || 3)); }).join("") + moreBtn(R);
     $("searchFoot").innerHTML = picked
       ? '<span class="sf-pick">선택: <b>' + esc(S.product[S.picked[0]]) + "</b> · " + esc(S.picked[0]) + '</span><button type="button" class="btn primary" data-gowhen>날짜·시간 선택 ›</button>'
       : '<span class="sf-pick muted">설명회를 눌러 자세히 보고 골라 주세요.</span><button type="button" class="btn ghost" data-close>닫기</button>';
@@ -719,7 +739,7 @@
     REC = recommendTopics();
     var gs = effGrades(), gtxt = gs.length ? gs.map(gl).join(", ") + " " : "";
     S.mode = REC.mode;
-    var n = REC.items.length, head = "";
+    var items = shownItems(REC), n = items.length, head = "";
     if (!n) head = '<div class="rh"><h3>아직 ' + (gs.length ? "이 " + (S.ptype === "biz" ? "대상" : "학년") + " " : "") + '설명회가 없습니다</h3><span>원하시는 내용을 <a class="inline-link" data-contact href="' + esc(C.CONTACT_URL || "#") + '" target="_blank" rel="noopener">카카오톡 클럽하와이cs 채널</a>로 알려 주시면 맞는 설명회를 찾아 드리겠습니다.</span></div>';
     else if (REC.mode === "match") head = '<div class="rh"><h3>찾으시는 주제와 맞는 설명회</h3><span>' + n + "개</span></div>";
     else if (REC.mode === "coach") head = '<div class="rh"><h3>' + esc(REC.who.map(function (c) { return c.name; }).join(", ")) + " 소장님 " + esc(gtxt) + "설명회</h3><span>" + n + '개 · <button type="button" class="inline-link" data-profile="' + esc(REC.who[0].name) + '">프로필 보기 ›</button></span></div>';
@@ -733,7 +753,7 @@
     var pages = Math.max(1, Math.ceil(n / PER));
     PAGE = Math.min(Math.max(1, PAGE), pages);
     var from = (PAGE - 1) * PER;
-    $("coachList").innerHTML = REC.items.slice(from, from + PER).map(function (x, i) { return eduCard(x, REC.mode === "match" && from + i < top); }).join("") + pagerHtml(pages);
+    $("coachList").innerHTML = items.slice(from, from + PER).map(function (x, i) { return eduCard(x, REC.mode === "match" && from + i < top); }).join("") + pagerHtml(pages) + (PAGE === pages ? moreBtn(REC) : "");
     $("pairHint").hidden = true;
     $("noMatch").hidden = false;
     $("noMatch").innerHTML = '<span class="cn-tag">맞춤</span><p>원하는 주제로 <b>「우리 학원 맞춤 설명회」</b>도 요청할 수 있습니다.</p>';
@@ -1425,6 +1445,12 @@
       if (card) { var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t, "lineup"); }
     });
     $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); searchFor($("searchQ").value.trim()); });
+    // 「비슷한 설명회 N개 더 보기」 — 검색 결과 창·설명회 목록 둘 다
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("[data-moresim]")) return;
+      SHOW_MORE = S.q;
+      if ($("searchModal").open) renderSearch(); else renderCoaches();
+    });
     $("coachList").addEventListener("keydown", function (e) {
       var card = e.target.closest("[data-c]");
       if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); var cc = findCoach(card.dataset.c); ensurePtype(topicOf(cc, card.dataset.t)); openDetail(cc, card.dataset.t); }
