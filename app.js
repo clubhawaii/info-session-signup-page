@@ -430,7 +430,7 @@
     }).join("");
     $("ptypeDesc").textContent = ((C.PRODUCTS || []).filter(function (p) { return p.id === S.ptype; })[0] || {}).desc || "";
     renderQuick();
-    $("gradeTitle").innerHTML = "설명회 대상 <em>선택 사항</em>";
+    $("gradeTitle").innerHTML = "설명회 대상 <em>중복 선택 가능</em>";
     $("gradeChips").innerHTML = gradeList().map(function (g) {
       var on = S.grades.indexOf(g) >= 0;
       return '<button type="button" class="chip' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-grade="' + esc(g) + '">' + esc(gl(g)) + "</button>";
@@ -606,10 +606,10 @@
     var html = {
       flow: "<h3>진행 순서</h3><p class=\"sub\">신청만으로 일정이 확정되지는 않습니다.</p><ol class=\"flow info-flow\">" +
         "<li class=\"on\"><b>설명회 찾기 · 신청</b><span>원하는 설명회를 찾아 선택하고, 날짜·시간을 골라 신청합니다</span></li>" +
-        "<li><b>소장님 일정 확인</b><span>고르신 소장님께 일정이 되는지 먼저 확인합니다</span></li>" +
-        "<li><b>담당자 연락 · 조율</b><span>소장님이 가능하다고 답하면 담당자가 조율한 뒤 연락드립니다</span></li>" +
-        "<li><b>확정 · 결제 안내</b><span>확정 일정과 금액을 알림톡으로 보내 드립니다</span></li>" +
-        "<li><b>설명회 진행</b></li></ol>",
+        "<li><b>강연자 일정 확인</b><span>선택하신 강연자의 희망 일정 진행 가능 여부를 확인합니다.</span></li>" +
+        "<li><b>담당자 연락 및 일정 조율</b><span>담당자가 연락드려 세부 일정을 조율합니다.</span></li>" +
+        "<li><b>일정 확정 및 결제 안내</b><span>최종 확정 일정과 결제 금액을 알림톡으로 안내해 드립니다.</span></li>" +
+        "<li><b>설명회 진행</b><span>확정된 일정에 맞춰 설명회를 진행합니다.</span></li></ol>",
       price: "<h3>가격 안내</h3><p class=\"sub\">설명회 1회 기준, 모두 VAT 별도입니다.</p><table class=\"policy info-price\"><tr><th>강연 시간</th><th>회원</th><th>비회원</th></tr>" +
         DURS.map(function (d) { return "<tr><th>" + esc(d.label) + "</th><td><b>" + man(d.member) + "만원</b></td><td>" + man(d.nonmember) + "만원</td></tr>"; }).join("") +
         "</table><ul class=\"dots\"><li>클럽하와이 구독 회원 여부는 담당자 연락 시 확인합니다.</li><li><b>" + esc(custom.name || "맞춤 설명회") + "</b>는 담당자가 요청 내용을 확인한 후 별도로 비용을 안내해 드립니다.</li></ul>",
@@ -1046,7 +1046,7 @@
   function summaryHtml() {
     var one = S.step === 1;   // 1단계는 장바구니처럼 — 담은 강연자와 빼기 버튼
     var cnt = MAX_PICKS > 1 ? " <small>" + S.picked.length + "/" + MAX_PICKS + "</small>" : "";
-    var picks = "<h4>설명회" + cnt + "</h4>" +
+    var picks = "<h4>주제" + cnt + "</h4>" +
       (S.picked.length ? '<ul class="sum-picks">' + S.picked.map(function (n) {
         var c = findCoach(n), p = S.product[n] || (c && !c.topics.length ? "요청사항으로 상의" : "설명회 미선택");
         return '<li><b>' + esc(p) + "</b><span>" + esc(n) + "</span>" +
@@ -1267,7 +1267,7 @@
     if (!fv("addr1")) bad("addr1", "학원 주소를 입력해 주세요.");
     else if (!fv("addr2")) bad("addr2", "상세 주소를 입력해 주세요.");
     if (!form.elements.venueSame.checked) {
-      if (!fv("vaddr1")) bad("vaddr1", "설명회 진행 장소를 입력하거나 「학원 주소와 같습니다」를 체크해 주세요.");
+      if (!fv("vaddr1")) bad("vaddr1", "설명회 진행 장소를 입력하거나 「학원 주소와 동일합니다.」를 체크해 주세요.");
       else if (!fv("vaddr2")) bad("vaddr2", "상세 주소나 장소 이름을 입력해 주세요.");
     }
     AGREES.forEach(function (n) { if (!form.elements[n].checked) bad(n, ""); });

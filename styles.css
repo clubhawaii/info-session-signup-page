@@ -1413,3 +1413,12 @@ body { color: var(--ink); }
 /* 이전 버튼 — 흰 바탕에 묻히지 않게 (회색 바탕 · 진한 테두리) */
 .btn.btn-prev { background: #eef1f6; border-color: #b9c2d0; color: var(--ink); font-weight: 700; }
 .btn.btn-prev:hover { background: #e3e8f0; border-color: #8f9bb0; }
+/* 푸터 — 클럽하와이 웹과 같은 회사 정보 */
+.foot-name { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #fff; }
+.foot-biz { margin: 0; font-size: 12.5px; line-height: 1.9; color: rgba(255, 255, 255, .55); }
+.foot-biz span { margin-right: 14px; }
+.foot-biz a { color: rgba(255, 255, 255, .8); }
+.foot-legal { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font-size: 12.5px; }
+.foot-legal a { color: rgba(255, 255, 255, .7); text-decoration: none; }
+.foot-legal a:hover { color: #fff; }
+.foot-legal b { color: #fff; font-weight: 700; }
